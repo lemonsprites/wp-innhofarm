@@ -1,0 +1,4 @@
+# ads.txt Google AdSense — https://innhofarm.org/ads.txt
+# Ganti pub-XXXXXXXXXXXXXXXX dengan Publisher ID AdSense Anda (16 digit, tanpa awalan "ca-").
+# Setelah diganti, hapus baris komentar di atas bila perlu.
+google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

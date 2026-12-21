@@ -1,0 +1,132 @@
+name: Build & Deploy to cPanel (FTP)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cpanel-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-deploy:
+    name: Build standalone & upload via FTP
+    runs-on: ubuntu-latest
+    env:
+      BUILD_STANDALONE: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+      # ===== Build-time + runtime (disimpan sebagai GitHub Secrets) =====
+      WORDPRESS_API_URL: ${{ secrets.WORDPRESS_API_URL || 'https://cms.innhofarm.org' }}
+      WORDPRESS_AUTH_USER: ${{ secrets.WORDPRESS_AUTH_USER }}
+      WORDPRESS_AUTH_PASSWORD: ${{ secrets.WORDPRESS_AUTH_PASSWORD }}
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+      DRAFT_SECRET: ${{ secrets.DRAFT_SECRET }}
+
+      NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://innhofarm.org' }}
+      NEXT_PUBLIC_SITE_NAME: ${{ secrets.NEXT_PUBLIC_SITE_NAME || 'Yayasan Mitra Innhofarm Nusantara' }}
+      NEXT_PUBLIC_SITE_SHORT_NAME: ${{ secrets.NEXT_PUBLIC_SITE_SHORT_NAME || 'Innhofarm' }}
+
+      NEXT_PUBLIC_ADSENSE_CLIENT: ${{ secrets.NEXT_PUBLIC_ADSENSE_CLIENT }}
+      NEXT_PUBLIC_ADSENSE_SLOT_BERANDA: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_BERANDA }}
+      NEXT_PUBLIC_ADSENSE_SLOT_BERITA: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_BERITA }}
+      NEXT_PUBLIC_ADSENSE_SLOT_ARTIKEL: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_ARTIKEL }}
+      NEXT_PUBLIC_ADSENSE_SLOT_ARSIP: ${{ secrets.NEXT_PUBLIC_ADSENSE_SLOT_ARSIP }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (standalone output)
+        run: pnpm build
+
+      - name: Typecheck & lint
+        run: |
+          pnpm exec tsc --noEmit
+          pnpm lint
+
+      - name: Prepare deploy bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf deploy
+          mkdir -p deploy
+
+          # Server standalone (server.js + node_modules minimal + .next/server)
+          cp -R .next/standalone/. deploy/
+
+          # Aset statis & public harus berada di dalam folder standalone
+          mkdir -p deploy/.next
+          rm -rf deploy/.next/static
+          cp -R .next/static deploy/.next/static
+          rm -rf deploy/public
+          cp -R public deploy/public
+
+          # Sentuh tmp/restart.txt agar cPanel Node.js App (Passenger) restart otomatis
+          mkdir -p deploy/tmp
+          date -u +"restart-%Y%m%d%H%M%S" > deploy/tmp/restart.txt
+
+          # Tulis .env.production runtime dari GitHub Secrets
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const keys = [
+            "WORDPRESS_API_URL",
+            "WORDPRESS_AUTH_USER",
+            "WORDPRESS_AUTH_PASSWORD",
+            "REVALIDATE_SECRET",
+            "DRAFT_SECRET",
+            "NEXT_PUBLIC_SITE_URL",
+            "NEXT_PUBLIC_SITE_NAME",
+            "NEXT_PUBLIC_SITE_SHORT_NAME",
+            "NEXT_PUBLIC_ADSENSE_CLIENT",
+            "NEXT_PUBLIC_ADSENSE_SLOT_BERANDA",
+            "NEXT_PUBLIC_ADSENSE_SLOT_BERITA",
+            "NEXT_PUBLIC_ADSENSE_SLOT_ARTIKEL",
+            "NEXT_PUBLIC_ADSENSE_SLOT_ARSIP",
+          ];
+          const lines = keys
+            .filter((key) => process.env[key])
+            .map((key) => `${key}=${JSON.stringify(process.env[key])}`);
+          fs.writeFileSync("deploy/.env.production", `${lines.join("\n")}\n`);
+          console.log(`deploy/.env.production: ${lines.length} variabel ditulis`);
+          NODE
+
+          echo "--- isi deploy/ ---"
+          ls -la deploy | head -25
+
+      - name: Deploy via FTP to cPanel
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./deploy/
+          # FTP user langsung berada di public_html → root FTP "/" = public_html.
+          # Isi secret FTP_SERVER_DIR hanya bila root FTP berbeda dari public_html.
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/' }}
+          # Jangan hapus file lain di public_html (mis. .well-known, cgi-bin).
+          dangerous-clean-slate: false
+          exclude: |
+            **/.DS_Store
+            **/.git/**
+            **/.gitignore
+            **/node_modules/.cache/**
+            **/*.map

@@ -1,36 +1,264 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Innhofarm — Next.js Headless WordPress
 
-## Getting Started
+Frontend **Next.js 16 (App Router, Cache Components)** untuk WordPress headless via **WP REST API**.
+WordPress tetap menjadi sumber konten (di `WORDPRESS_API_URL`), sementara situs publik dirender oleh Next.js.
 
-First, run the development server:
+## Fitur
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Data Access Layer** `lib/wp/` — client, types, mapper/normalisasi, queries ber-cache, SEO helper, sanitasi HTML.
+- **Cache Components**: `'use cache'` + `cacheLife()` + `cacheTag()` untuk beranda, daftar berita, detail berita, halaman statis, kategori/tagar, komentar, dan sitemap.
+- **On-demand revalidation** lewat webhook WordPress → `POST /api/revalidate` (dilindungi secret, pakai `revalidateTag(tag, { expire: 0 })`).
+- **Draft Mode preview**: tombol *Preview* di WordPress diarahkan ke `/api/draft?secret=...&id=...&type=post`, banner indikator + tombol keluar.
+- **Landing compro lembaga** `/`: hero, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
+- **Halaman**: `/profil` (route khusus: profil dari WP page + visi/misi/nilai/legalitas + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola), `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + tagar + tombol berbagi + komentar + JSON-LD), `/[slug]` (halaman statis WordPress), `/kontak` (halaman WP slug `kontak` + peta lokasi sekretariat).
+- **Dokumentasi**: CPT `dokumentasi` + taksonomi `kategori_dokumentasi` (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Halaman `/dokumentasi`, `/dokumentasi/page/[page]` (paginasi path-based, ISR), `/dokumentasi/[slug]`.
+- **Galeri**: `/galeri` + `/galeri/page/[page]` (ISR) dari Media Library WordPress (`parent=0`) dengan lightbox (client component, keyboard prev/next/Escape).
+- **SEO**: `generateMetadata()` per route (canonical, Open Graph, Twitter Card, keywords dari tagar), `sitemap.ts` (termasuk kategori, tagar, berita, dokumentasi, halaman), `robots.ts`, JSON-LD (Organization lengkap dengan logo/alamat/geo, WebSite, AboutPage, NewsArticle dengan keywords/wordCount/publisher logo, CollectionPage + ItemList, BreadcrumbList, WebPage), gambar Open Graph bawaan `public/og-default.jpg` (1200×630).
+- **Berbagi berita**: tombol WhatsApp, Facebook, X, Telegram, LinkedIn, dan salin tautan (`components/share-buttons.tsx`) di halaman detail berita.
+- **Komentar**: daftar komentar disetujui dari WordPress + formulir kirim via `POST /api/comments` (proxy ke WP REST, honeypot anti-bot, validasi server, komentar masuk status *hold* untuk dimoderasi di WP Admin). Cache komentar singkat `cacheLife("minutes")` + tag `comments-{postId}`.
+- **Google AdSense & monetisasi**: `public/ads.txt`, script global AdSense (`next/script` `afterInteractive`) + meta `google-adsense-account` di `app/layout.tsx`, komponen client `components/ads/ad-banner.tsx` (aman untuk static build, `min-h` anti-CLS, tidak dirender bila env belum diisi), 4 slot (beranda, portal berita, detail berita, arsip kategori/tagar). Halaman wajib review: `/profil`, `/kontak`, `/kebijakan-privasi`, `/disclaimer` (ditautkan di footer + sitemap).
+- **Favicon & PWA**: memakai paket favicon dari `temp/favicon/` → `app/favicon.ico`, `app/icon.png` (512), `app/apple-icon.png` (180), `public/icon-192.png`, `public/icon-512.png`, dan `app/manifest.ts` (`/manifest.webmanifest`).
+- **Optimasi gambar**: `images.remotePatterns` dari host WordPress + `next/image` untuk featured image dan gambar konten. `images.dangerouslyAllowLocalIP: true` di `next.config.ts` hanya untuk lingkungan sandbox/NAT64 (`64:ff9b::/96`) yang membuat optimizer menolak host remote; akses tetap dibatasi `remotePatterns` (hanya host WordPress + `/wp-content/uploads/**`).
+- **Interaktif (framer-motion)**: hero beranimasi + parallax, scroll progress bar, reveal-on-scroll (`components/motion/reveal.tsx`), hover lift kartu (`hover-lift.tsx`), mobile nav dengan `AnimatePresence`, lightbox galeri beranimasi, **slideshow spotlights berita** (`app/(public)/berita/_components/news-spotlight.tsx`: crossfade + zoom halus, auto-advance yang berhenti saat hover/fokus, dot & prev/next) — semuanya menghormati `prefers-reduced-motion`.
+- **Branding**: logo INNHOFARM di header/footer (`public/logo-mark.png`, `public/logo-innhofarm.png`), favicon & ikon aplikasi dari `temp/favicon/`, foto kegiatan untuk hero/profil (`public/images/`).
+- **Sanitasi HTML**: `sanitize-html` di data layer (`lib/wp/sanitize.ts`, dipanggil dari `lib/wp/mappers.ts` di dalam scope `'use cache'`) lalu dirender dengan `html-react-parser` (`components/wp-content.tsx`).
+- **Keamanan WP**: mu-plugin di `wordpress/mu-plugins/innhofarm-headless.php` (webhook, preview link, headless redirect opt-in, hardening XML-RPC & enumerasi user REST).
+- **Pintasan admin WordPress**: `/admin`, `/wp-admin`, `/wp-admin/:path*`, dan `/wp-login.php` di-redirect (307) ke WordPress Admin di subdomain CMS (`WORDPRESS_API_URL`), jadi tidak perlu membuka cPanel untuk login. Tersedia juga ikon gembok kecil tersembunyi di footer (`rel="nofollow"`, `href="/admin"`) menuju panel admin.
+
+## Struktur folder
+
+```
+app/
+  (public)/
+    layout.tsx                    # Header/footer + PreviewBanner (Suspense)
+    page.tsx                      # Landing compro (+ _components/)
+    profil/page.tsx               # Profil (+ _components/)
+    struktur-kepengurusan/page.tsx # Struktur Kepengurusan (+ _components/org-chart.tsx)
+    berita/page.tsx               # Portal berita: spotlight + headline + arsip (+ _components/)
+    berita/kategori/page.tsx      # Jelajah kategori + tagar
+    berita/kategori/[slug]/       # Arsip kategori (+ page/[page])
+    berita/tag/[slug]/            # Arsip tagar (+ page/[page])
+    berita/[slug]/page.tsx        # Detail berita: tagar, share, komentar (+ _components/)
+    dokumentasi/page.tsx          # Daftar dokumentasi (+ page/[page], [slug], _components/)
+    galeri/page.tsx               # Galeri (+ page/[page], _components/)
+    kebijakan-privasi/page.tsx    # Halaman legal: Kebijakan Privasi (wajib AdSense)
+    disclaimer/page.tsx           # Halaman legal: Disclaimer (wajib AdSense)
+    [slug]/page.tsx               # Halaman statis WP (+ _components/)
+    error.tsx
+  api/
+    revalidate/route.ts           # Webhook on-demand revalidation dari WordPress
+    draft/route.ts                # Aktivasi Draft Mode (preview)
+    comments/route.ts             # Proxy kirim komentar ke WordPress (status hold)
+  sitemap.ts | robots.ts | manifest.ts | not-found.tsx | layout.tsx | globals.css
+components/                       # UI bersama: header/footer, post-card, dokumentasi-card, dokumentasi-grid,
+                                  # gallery-grid (lightbox), pagination (query/path), pillar-cards, cta-banner,
+                                  # location-map (peta Google Maps), breadcrumbs, share-buttons, page-header,
+                                  # wp-content, preview-banner, skeletons, empty-state
+  motion/                         # reveal.tsx, hover-lift.tsx, scroll-progress.tsx (client, framer-motion)
+  ads/ad-banner.tsx               # Slot iklan AdSense (client, push di browser)
+  legal-document.tsx              # Template halaman Kebijakan Privasi & Disclaimer
+app/favicon.ico                   # favicon (dari temp/favicon)
+app/icon.png                      # ikon 512×512
+app/apple-icon.png                # apple-touch-icon 180×180
+public/icon-192.png | icon-512.png # ikon manifest/PWA
+public/logo-mark.png              # emblem logo (header, badge, dst.)
+public/logo-innhofarm.png         # logo lengkap (footer)
+public/og-default.jpg             # gambar Open Graph / Twitter bawaan (1200×630)
+public/ads.txt                    # ads.txt Google AdSense (ganti pub-XXXXXXXXXXXXXXXX)
+public/images/                    # foto kegiatan untuk dekorasi hero & profil
+.github/workflows/deploy.yml      # Build standalone + deploy FTP ke cPanel
+lib/
+  site.ts | content.ts | format.ts | json-ld.ts | secrets.ts | ads.ts
+  wp/
+    client.ts | types.ts | mappers.ts | html.ts | seo.ts | sanitize.ts | preview.ts
+    queries/posts.ts | pages.ts | dokumentasi.ts | gallery.ts | categories.ts | tags.ts | comments.ts | entries.ts
+wordpress/mu-plugins/innhofarm-headless.php
+assets/logo-innho.png             # logo sumber
+temp/                             # bahan mentah foto/video (di-.gitignore)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Environment**: salin `.env.example` → `.env.local`, lalu isi:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   | Variabel | Keterangan |
+   | --- | --- |
+   | `WORDPRESS_API_URL` | Base URL WordPress/CMS: `https://cms.innhofarm.org` (tanpa trailing slash) |
+   | `WORDPRESS_AUTH_USER` / `WORDPRESS_AUTH_PASSWORD` | User + **Application Password** (WP Admin → Users → Profile → Application Passwords) untuk Draft Mode. Bukan password login akun |
+   | `REVALIDATE_SECRET` | Secret acak (`openssl rand -hex 32`), sama dengan `HEADLESS_REVALIDATE_SECRET` di wp-config.php |
+   | `DRAFT_SECRET` | Secret acak berbeda (`openssl rand -hex 32`), sama dengan `HEADLESS_DRAFT_SECRET` di wp-config.php |
+   | `NEXT_PUBLIC_SITE_URL` | URL publik Next.js: dev `http://localhost:3000`, produksi `https://innhofarm.org`. Di-inline saat build → rebuild setelah berubah |
+   | `NEXT_PUBLIC_SITE_NAME` / `NEXT_PUBLIC_SITE_SHORT_NAME` | Opsional |
+   | `NEXT_PUBLIC_ADSENSE_CLIENT` | Publisher ID AdSense `ca-pub-` + 16 digit. Placeholder/kosong = iklan & script nonaktif |
+   | `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA` / `_BERITA` / `_ARTIKEL` / `_ARSIP` | Slot ID unit iklan (angka). Kosong = slot tidak dirender |
 
-## Learn More
+2. **WordPress**:
+   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, webhook attachment, term `post_tag` dengan slug, dan webhook komentar).
+   - Setelah menimpa mu-plugin, buka **Settings → Permalinks → Save** sekali agar rewrite CPT aktif. Di WP Admin akan muncul menu **Dokumentasi**.
+   - Tambahkan konstanta di `wp-config.php`:
 
-To learn more about Next.js, take a look at the following resources:
+     ```php
+     define('HEADLESS_REVALIDATE_URL', 'https://domain-next-anda.com/api/revalidate');
+     define('HEADLESS_REVALIDATE_SECRET', 'sama-dengan-REVALIDATE_SECRET');
+     define('HEADLESS_DRAFT_URL', 'https://domain-next-anda.com/api/draft');
+     define('HEADLESS_DRAFT_SECRET', 'sama-dengan-DRAFT_SECRET');
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+     // Aktifkan HANYA setelah frontend Next.js live di domain utama:
+     // define('HEADLESS_SITE_URL', 'https://domain-next-anda.com');
+     // define('HEADLESS_REDIRECT_ENABLED', true);
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+     define('DISALLOW_FILE_EDIT', true);
+     ```
 
-## Deploy on Vercel
+   - Buat Application Password untuk user editor/admin yang dipakai di env Next.js.
+   - Jika WordPress di subdomain (disarankan `cms.domain.com`), pastikan REST API bisa diakses dari server Next.js.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Jalankan**:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
+
+### Domain produksi
+
+- **Situs publik (Next.js)**: `https://innhofarm.org`
+- **CMS (WordPress)**: `https://cms.innhofarm.org` — *Settings → General* WordPress tetap di subdomain ini.
+
+Saat pindah ke domain utama:
+
+1. Set `NEXT_PUBLIC_SITE_URL=https://innhofarm.org` lalu **rebuild** (nilai `NEXT_PUBLIC_*` di-inline saat build → canonical, sitemap, robots, JSON-LD ikut berubah).
+2. `WORDPRESS_API_URL` tetap `https://cms.innhofarm.org`.
+3. Di `wp-config.php` ubah `HEADLESS_REVALIDATE_URL` & `HEADLESS_DRAFT_URL` ke `https://innhofarm.org/api/...`.
+4. Setelah Next.js live di `innhofarm.org`, aktifkan `HEADLESS_SITE_URL='https://innhofarm.org'` + `HEADLESS_REDIRECT_ENABLED=true` agar pengunjung front-end WP dialihkan 301 ke Next.js.
+5. Pastikan domain utama mengarah ke aplikasi Next.js (bukan WordPress lama di `public_html`).
+Panduan konten WordPress (Gutenberg, tanpa Elementor)
+
+- **Berita** → menu **Posts**: judul, konten blok Gutenberg, **Category** (bisa lebih dari satu), **Tags**, **Featured image**, excerpt opsional. Tampil di `/berita` (portal: 3 berita terbaru jadi sorotan slideshow, 3 berikutnya jadi headline pendamping, sisanya di arsip) dan `/berita/{slug}`. Untuk tampilan terbaik, unggah **Featured image** lanskap (16:10).
+  - Kategori berita yang disarankan (semua sudah tersedia di WP + deskripsi): **Kegiatan**, **Program**, **Pengumuman**, **Pertanian**, **Pemberdayaan Masyarakat**, **Ketahanan Pangan**, **Kemitraan** → masing-masing punya halaman `/berita/kategori/{slug}` dan terdaftar di `/berita/kategori`.
+  - Tagar bawaan: `pertanian-berkelanjutan`, `pemberdayaan-masyarakat`, `ketahanan-pangan`, `kolaborasi`, `pameran`, `legalitas`, `ciamis` → halaman arsip `/berita/tag/{slug}`. Tambah/ubah bebas di WP → **Posts → Tags**.
+- **Komentar** → moderasi di WP Admin → **Comments**: komentar dari formulir situs masuk berstatus *Pending* (`hold`), tampil setelah disetujui (*Approve*). Cache komentar 1 menit + webhook mu-plugin untuk invalidasi instan.
+- **Halaman statis** → menu **Pages**: slug menentukan URL `/{slug}` (mis. `kontak` untuk `/kontak`).
+- **Dokumentasi** → menu **Dokumentasi** (CPT dari mu-plugin): judul, konten Gutenberg, excerpt, **Featured image**, **Kategori Dokumentasi**. Tampil di `/dokumentasi` dan `/dokumentasi/{slug}`.
+- **Galeri** → **Media Library**: unggah foto langsung di Media Library (jangan disisipkan ke post/page/dokumentasi; galeri mengambil attachment dengan `parent=0`). Isi **Alt Text** & **Caption**; urut otomatis terbaru. Tampil di `/galeri`.
+- **Profil** → buat Page slug `profil` (fallback: `tentang-kami` / `about`) untuk konten profil lengkap di `/profil`. Visi, misi, nilai (Lestari/Mandiri/Berkelanjutan), dan legalitas dikelola di `lib/content.ts`.
+- **Struktur Kepengurusan** → halaman `/struktur-kepengurusan` (nav "Struktur"). Susunan peran (Dewan Pembina, Dewan Pengawas, Ketua/Sekretaris/Bendahara, Bidang) dan prinsip tata kelola dikelola di `lib/content.ts` (`managementStructure`, `managementPrinciples`); isi properti `name` pada tiap peran bila nama pengurus ingin ditampilkan.
+- **Konten landing** (pilar, fokus & program, CTA) → edit `lib/content.ts`; hero & meta dari `lib/site.ts` + env `NEXT_PUBLIC_SITE_NAME`.
+
+## Aset & media
+
+- **Logo**: sumber `assets/logo-innho.png`. Turunan yang dipakai aplikasi: `public/logo-mark.png` (emblem saja — header, badge) dan `public/logo-innhofarm.png` (logo lengkap — footer).
+- **Favicon & ikon**: paket dari `temp/favicon/` disalin ke `app/favicon.ico`, `app/icon.png` (512×512), `app/apple-icon.png` (180×180), `public/icon-192.png`, `public/icon-512.png`; manifest dibuat di `app/manifest.ts` (`theme_color` mengikuti situs).
+- **OG image**: `public/og-default.jpg` (1200×630) dibuat dari logo untuk fallback Open Graph/Twitter.
+- **Foto kegiatan** (`temp/`, di-.gitignore): dikompresi ke `public/images/` (`kegiatan-pameran.jpg`, `kegiatan-diskusi.jpg`, `kegiatan-tim.jpg`, `kegiatan-produk.jpg`) untuk dekorasi hero & profil, lalu diunggah ke Media Library WordPress dan dipakai di Dokumentasi & Galeri.
+- **Video kegiatan** (2 file MP4 di `temp/`): diunggah ke WordPress dan ditampilkan pada dokumentasi "Dokumentasi Video Kegiatan".
+- **Data resmi** (dari banner): alamat Jl. Utama No. 1, Dusun Citutut, Desa Dewasari, Kec. Cijeungjing, Kab. Ciamis, Jawa Barat; Telepon/WA `0822 1000 6768`; Email `mitrainnhofarmnusantara@gmail.com`; SK Kemenkumham `AHU-0001734.AH.01.12.TAHUN 2026`; koordinat Sekretariat `-7.3252638864620545, 108.38127955742605` (dipakai di `lib/content.ts`, footer, CTA, JSON-LD Organization, dan peta di `/profil` & `/kontak` via `components/location-map.tsx`).
+
+## Google AdSense & monetisasi
+
+1. Isi env di `.env.local` (dev) dan GitHub Secrets (produksi): `NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX` (16 digit) + slot `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA`, `_BERITA`, `_ARTIKEL`, `_ARSIP`. Selama Publisher ID masih placeholder/kosong, script AdSense, meta `google-adsense-account`, dan seluruh slot tidak dirender.
+2. Ganti `pub-XXXXXXXXXXXXXXXX` di `public/ads.txt` dengan Publisher ID yang sama (tanpa awalan `ca-`), lalu deploy ulang agar `https://innhofarm.org/ads.txt` dapat diakses.
+3. Script global dimuat di `app/layout.tsx` dengan `next/script` `strategy="afterInteractive"`. Slot iklan memakai `components/ads/ad-banner.tsx` (`'use client'`): `adsbygoogle.push({})` hanya berjalan di browser (aman untuk static build) dan setiap slot memakai `min-h-[120px]` untuk mencegah layout shift (CLS).
+
+| Env slot | Posisi |
+| --- | --- |
+| `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA` | Beranda — setelah bagian Program |
+| `NEXT_PUBLIC_ADSENSE_SLOT_BERITA` | Portal `/berita` — setelah sorotan/headline, sebelum "Semua Berita" |
+| `NEXT_PUBLIC_ADSENSE_SLOT_ARTIKEL` | Detail berita — setelah konten, sebelum tagar & tombol berbagi |
+| `NEXT_PUBLIC_ADSENSE_SLOT_ARSIP` | Arsip `/berita/kategori/[slug]` & `/berita/tag/[slug]` |
+
+**Checklist review AdSense:** halaman wajib tersedia & tertaut di footer — Tentang Kami (`/profil`), Kontak (`/kontak`), Kebijakan Privasi (`/kebijakan-privasi`), Disclaimer (`/disclaimer`); daftarkan domain utama (`innhofarm.org`), bukan subdomain `cms.`; pastikan berita original sudah cukup banyak dan navigasi jelas.
+
+## Cara kerja caching & revalidation
+
+Dengan `cacheComponents: true`, caching bersifat opt-in:
+
+- `lib/wp/queries/*` memakai `'use cache'`, `cacheLife(...)`, dan `cacheTag(...)`:
+  - tag `posts` → daftar berita, portal berita, beranda, sitemap; `post-{slug}` → detail berita;
+  - tag `pages`, `page-{slug}` → halaman statis & profil;
+  - tag `dokumentasi`, `dokumentasi-{slug}` → daftar & detail dokumentasi;
+  - tag `galeri` → galeri foto (media library);
+  - tag `categories`, `category-{slug}` → daftar & arsip kategori berita;
+  - tag `tags`, `tag-{slug}` → daftar & arsip tagar berita;
+  - tag `comments`, `comments-{postId}` → komentar berita (`cacheLife("minutes")`, revalidate 1 menit).
+- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, dan `kategori_dokumentasi` → tag `dokumentasi`), serta perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`).
+- Route handler memanggil `revalidateTag(tag, { expire: 0 })` sehingga request berikutnya langsung mengambil data segar.
+- Detail berita/halaman/dokumentasi memakai `generateStaticParams` + `ensureStatic = "navigation" (pola ISR Cache Components): slug yang ada diprerender saat build, slug baru di-generate saat pertama diminta lalu disimpan; slug tidak dikenal langsung 404.
+- Paginasi `/dokumentasi/page/[page]` & `/galeri/page/[page]` memakai path static (tanpa `searchParams`) agar tetap ISR
+- Detail berita & halaman memakai `generateStaticParams` + `<Suspense>` di sekitar `params` (pola ISR Cache Components): slug yang ada diprerender saat build, slug baru dilayani App Shell lalu di-upgrade di background.
+- `draftMode()` dicek di dalam fungsi `'use cache'` — saat Draft Mode aktif, semua cache otomatis di-bypass.
+
+**Tes webhook manual:**
+|page|dokumentasi`.
+2. Route handler memverifikasi konten ke WordPress dengan Application Password (`context=edit`).
+3. Draft Mode diaktifkan, lalu redirect ke path dari data WordPress (`/berita/{slug}`, `/dokumentasi/{slug}`,
+  -H "Content-Type: application/json" \
+  -H "x-webhook-secret: $REVALIDATE_SECRET" \
+  -d '{"action":"save","post_type":"post","slug":"hello-world"}'
+```
+
+## Draft Mode / Preview
+
+1. Editor klik **Preview** di WordPress → `preview_post_link` filter mengarahkan ke:
+   `/api/draft?secret=<DRAFT_SECRET>&id=<post_id>&type=post`.
+2. Route handler memverifikasi konten ke WordPress dengan Application Password (`context=edit`).
+3. Draft Mode diaktifkan, lalu redirect ke path dari data WordPress (`/berita/{slug}` atau `/{slug}`).
+4. Banner kuning muncul di atas halaman + tombol **Keluar dari pratinjau**.
+
+Catatan: draft tanpa slug (baru berupa auto-draft) belum bisa dipratinjau lewat `id` sampai WordPress memberi slug — simpan draft terlebih dahulu.
+
+## Cloudflare (opsional)
+
+- Cache `/_next/static/*` (immutable, aman di-cache lama).
+- **Bypass cache** untuk `/api/revalidate` dan `/api/draft`.
+- Halaman HTML bisa di-cache di edge; revalidasi tag Next.js berjalan di origin.
+- Pastikan header `Authorization` (Application Password) tidak diblokir Cloudflare untuk request server Next.js.
+
+## Deploy otomatis ke cPanel via GitHub Actions (FTP)
+
+Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau manual (`workflow_dispatch`): install → `BUILD_STANDALONE=1 pnpm build` (output standalone) → typecheck & lint → menyusun `deploy/` (`server.js` + `node_modules` minimal + `.next/static` + `public` + `.env.production` dari Secrets + `tmp/restart.txt`) → upload via FTP ke cPanel → Node.js App restart otomatis.
+
+**Root FTP = `public_html`.** Karena user FTP Anda langsung berada di `public_html`, `server-dir` memakai `/` (default). Semua isi `deploy/` diunggah langsung ke `public_html`: `server.js`, `package.json`, `.next/`, `node_modules/`, `public/`, `.env.production`, dan `tmp/restart.txt`.
+
+**GitHub Secrets** (Settings → Secrets and variables → Actions):
+
+| Secret | Wajib | Keterangan |
+| --- | --- | --- |
+| `FTP_SERVER` | ya | Hostname FTP cPanel |
+| `FTP_USERNAME` / `FTP_PASSWORD` | ya | Kredensial FTP cPanel |
+| `FTP_SERVER_DIR` | tidak | Default `/` = root FTP (= `public_html` Anda). Isi hanya bila root FTP bukan `public_html` |
+| `FTP_PORT` | tidak | Default `21` |
+| `FTP_PROTOCOL` | tidak | `ftps` (default) atau `ftp` |
+| `WORDPRESS_API_URL` | tidak | Default `https://cms.innhofarm.org` |
+| `WORDPRESS_AUTH_USER` / `WORDPRESS_AUTH_PASSWORD` | ya | User & Application Password WordPress |
+| `REVALIDATE_SECRET` / `DRAFT_SECRET` | ya | Sama dengan konstanta di `wp-config.php` |
+| `NEXT_PUBLIC_SITE_URL` | tidak | Default `https://innhofarm.org` (di-inline saat build → rebuild bila berubah) |
+| `NEXT_PUBLIC_SITE_NAME` / `NEXT_PUBLIC_SITE_SHORT_NAME` | tidak | Opsional |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | tidak | `ca-pub-...` (kosong = iklan nonaktif) |
+| `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA` / `_BERITA` / `_ARTIKEL` / `_ARSIP` | tidak | Slot ID unit iklan |
+
+- Workflow menulis `deploy/.env.production` (runtime) dari Secrets — tidak perlu mengisi env manual di cPanel dan file ini tidak masuk git.
+- `output: "standalone"` hanya aktif bila `BUILD_STANDALONE=1` (dipakai workflow). Build lokal tetap `pnpm build` + `pnpm start`.
+- Untuk deploy lokal/CI manual: `BUILD_STANDALONE=1 pnpm build`, lalu salin isi `.next/standalone` + `.next/static` + `public` ke server dan jalankan `node server.js`.
+
+**Persiapan `public_html` (sekali saja, sebelum deploy pertama):**
+1. Backup dulu isi `public_html` (terutama file WordPress lama seperti `index.php`, `wp-admin/`, `wp-includes/`, `wp-content/`, `wp-config.php`, dan `.htaccess` lama).
+2. Hapus file WordPress lama tersebut dari `public_html` agar tidak bercampur dengan aplikasi Next.js. **Jangan hapus** `cgi-bin/` dan `.well-known/` bila ada.
+3. Jangan menaruh file rahasia di dalam `public/` — `.env.production` dan `server.js` berada di root aplikasi dan tidak disajikan sebagai file statis.
+
+**Setup Node.js App di cPanel (sekali saja):**
+1. cPanel → **Setup Node.js App** → Create Application.
+2. Node.js version **24** (≥ 20.9), Application mode **Production**, **Application root** = `public_html`, **Application URL** = `innhofarm.org`, **Application startup file** = `server.js`.
+3. Simpan, lalu jalankan restart sekali. Upload berikutnya akan restart otomatis lewat `tmp/restart.txt`.
+4. Verifikasi setelah deploy: `https://innhofarm.org/ads.txt`, `https://innhofarm.org/admin` (redirect ke WP Admin), `https://innhofarm.org/kebijakan-privasi`.
+5. Jangan menimpa `.htaccess` yang dibuat/dibutuhkan cPanel untuk Passenger dengan file lain; bila ada `.htaccess` lama dari WordPress, hapus saja pada langkah persiapan di atas.
+
+## Catatan penting
+
+- **AdSense**: jangan hardcode Publisher ID di kode — gunakan env `NEXT_PUBLIC_ADSENSE_*` (build-time) dan ganti `pub-XXXXXXXXXXXXXXXX` di `public/ads.txt`. Slot iklan tidak muncul sampai Publisher ID valid (format `ca-pub-` + 16 digit) dan slot berupa angka.
+- **Moderasi komentar**: semua komentar dari formulir situs disimpan ke WordPress dengan status `hold` (menunggu persetujuan admin di **WP Admin → Comments**). Bila ingin komentar langsung tampil tanpa moderasi, ubah `status: "hold"` menjadi `status: "approve"` di `app/api/comments/route.ts` (risiko spam, gunakan dengan hati-hati). Tanpa mu-plugin versi terbaru, komentar yang disetujui tetap muncul dalam ±1 menit; dengan webhook komentar dari mu-plugin, invalidasi langsung.
+- **SEO & metadata**: canonical, Open Graph (`/og-default.jpg` 1200×630 untuk halaman umum; featured image untuk berita), Twitter Card, `keywords` + `article:tag` dari tagar, JSON-LD (Organization, WebSite, NewsArticle, CollectionPage + ItemList, BreadcrumbList), serta `sitemap.xml` yang mencakup `/berita/kategori`, seluruh `/berita/kategori/{slug}` & `/berita/tag/{slug}`. Halaman paginasi arsip memakai `noindex, follow` + canonical sendiri.
+- **Elementor**: halaman yang ada di WordPress saat ini (Home, About, Services, Contact) dibangun dengan Elementor. `content.rendered` berisi HTML Elementor yang bergantung pada CSS Elementor/Astra, sehingga tampilannya tidak akan utuh di Next.js. Disarankan membuat ulang halaman statis tersebut sebagai komponen Next.js (seperti beranda) atau memakai blok Gutenberg standar untuk halaman baru.
+- **SEO plugin**: situs memakai SureRank, yang tidak mengekspos field Yoast/Rank Math di REST API. `lib/wp/mappers.ts` sudah mendukung `yoast_head_json` bila nanti dipakai; tanpa itu metadata memakai judul + excerpt + `siteConfig`. Untuk mapping plugin lain, edit `mapYoast()` dan `lib/wp/seo.ts`.
+- **Prefix `data-*`/`style`** pada konten: dipertahankan di sanitizer agar blok Gutenberg tetap rapi; konten berasal dari editor tepercaya.
+- **Hardening WordPress**: pindahkan admin ke subdomain terpisah, batasi `/wp-login.php` & `/wp-admin` via Cloudflare Access/IP allowlist, matikan XML-RPC (sudah di mu-plugin), gunakan HTTPS + Application Password.

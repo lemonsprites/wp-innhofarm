@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { siteConfig } from "@/lib/site";
+
+function isActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function MobileNav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="relative lg:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-controls="mobile-nav"
+        className="flex h-10 w-10 items-center justify-center rounded-sm border border-stone-200 bg-white text-stone-700 transition-colors hover:border-emerald-300 hover:text-emerald-800"
+      >
+        <span className="sr-only">Menu navigasi</span>
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="h-5 w-5"
+        >
+          {open ? (
+            <path d="M6 6l12 12M18 6L6 18" />
+          ) : (
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          )}
+        </svg>
+      </button>
+
+      <AnimatePresence>
+        {open ? (
+          <motion.nav
+            key="mobile-nav"
+            id="mobile-nav"
+            aria-label="Navigasi seluler"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="absolute right-0 top-12 z-50 flex w-52 flex-col gap-1 rounded-sm border border-stone-200 bg-white p-2 shadow-sm"
+          >
+            {siteConfig.nav.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={
+                    active
+                      ? "rounded-sm bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
+                      : "rounded-sm px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                  }
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
