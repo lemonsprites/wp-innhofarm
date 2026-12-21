@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
 import {
+  getAuthors,
   getCategories,
   getDokumentasiEntries,
   getPageEntries,
@@ -18,6 +19,7 @@ const HIDDEN_PAGE_SLUGS = new Set([
   "program",
   "kontribusi",
   "crowdfunding",
+  "penulis",
   "informasi-publik",
   "faq",
   "pengaduan",
@@ -38,12 +40,13 @@ function toDate(iso: string | undefined): Date | undefined {
  * /api/revalidate.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, pages, dokumentasi, categories, tags] = await Promise.all([
+  const [posts, pages, dokumentasi, categories, tags, authors] = await Promise.all([
     getPostEntries(),
     getPageEntries(),
     getDokumentasiEntries(),
     getCategories(),
     getTags(),
+    getAuthors(),
   ]);
 
   const latestModified = toDate(posts[0]?.modified);
@@ -115,6 +118,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.8,
     },
+    {
+      url: `${siteConfig.url}/penulis`,
+      lastModified: latestModified,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
+    ...authors.map((author) => ({
+      url: `${siteConfig.url}${author.link}`,
+      lastModified: latestModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    })),
     {
       url: `${siteConfig.url}/berita/kategori`,
       lastModified: latestModified,

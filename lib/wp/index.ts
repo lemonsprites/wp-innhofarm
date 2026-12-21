@@ -5,6 +5,7 @@ export {
   getCategoryBySlug,
 } from "./queries/categories";
 export { getTags, getTagBySlug } from "./queries/tags";
+export { getAuthors, getAuthorBySlug } from "./queries/authors";
 export { getPostComments } from "./queries/comments";
 export {
   getPostBySlug,

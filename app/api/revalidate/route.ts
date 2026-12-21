@@ -42,6 +42,14 @@ function collectTags(payload: RevalidatePayload): string[] {
     return [...tags];
   }
 
+  if (action === "author") {
+    // Perubahan profil penulis -> segarkan halaman penulis & daftar berita.
+    tags.add("authors");
+    tags.add("posts");
+    if (slug) tags.add(`author-${slug}`);
+    return [...tags];
+  }
+
   if (action === "term") {
     // Perubahan kategori/tagar memengaruhi daftar berita / dokumentasi.
     if (taxonomy === "kategori_dokumentasi") {

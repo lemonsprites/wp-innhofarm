@@ -28,6 +28,7 @@ const RESERVED_SLUGS = new Set([
   "program",
   "kontribusi",
   "crowdfunding",
+  "penulis",
   "informasi-publik",
   "faq",
   "pengaduan",

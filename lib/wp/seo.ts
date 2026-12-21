@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { getAuthorBio } from "@/lib/authors";
 import { siteConfig } from "@/lib/site";
-import type { WpDokumentasi, WpPage, WpPost } from "./types";
+import type { WpAuthor, WpDokumentasi, WpPage, WpPost } from "./types";
 
 /** Resolve URL/path apa pun ke origin situs Next.js (bukan domain WordPress). */
 function toPublicUrl(pathOrUrl: string, fallbackPath: string): string {
@@ -96,7 +97,7 @@ export function buildPostMetadata(post: WpPost): Metadata {
       locale: siteConfig.locale,
       publishedTime: post.seo?.publishedTime ?? post.date,
       modifiedTime: post.seo?.modifiedTime ?? post.modified,
-      authors: [post.authorName ?? siteConfig.name],
+      authors: [post.author?.name ?? siteConfig.name],
       section,
       tags: keywords.length > 0 ? keywords : undefined,
       images: buildOpenGraphImages(
@@ -114,6 +115,15 @@ export function buildPostMetadata(post: WpPost): Metadata {
     },
     robots: post.seo?.noindex ? { index: false, follow: false } : undefined,
   };
+}
+
+export function buildAuthorMetadata(author: WpAuthor): Metadata {
+  return buildArchiveMetadata({
+    title: `${author.name} — Penulis`,
+    description: getAuthorBio(author),
+    path: author.link,
+    keywords: [author.name, "penulis", "redaksi", siteConfig.name],
+  });
 }
 
 export function buildDokumentasiMetadata(item: WpDokumentasi): Metadata {

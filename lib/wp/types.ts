@@ -49,6 +49,11 @@ export interface WpAuthorRaw {
   id?: number;
   name?: string;
   slug?: string;
+  description?: string;
+  url?: string;
+  link?: string;
+  roles?: string[];
+  avatar_urls?: Record<string, string>;
 }
 
 export interface WpYoastRobots {
@@ -190,7 +195,24 @@ interface WpContentBase {
   link: string;
 }
 
+export interface WpAuthor {
+  id: number;
+  name: string;
+  slug: string;
+  /** Biographical Info dari profil WordPress (sudah teks polos). */
+  description: string;
+  /** URL avatar (umumnya Gravatar) bila tersedia. */
+  avatarUrl: string | null;
+  /** Path halaman profil penulis di situs Next.js. */
+  link: string;
+  /** Situs web yang diisi di profil WordPress, bila ada. */
+  website: string | null;
+}
+
 export interface WpPost extends WpContentBase {
+  /** Profil penulis dari WordPress; null bila data penulis tidak tersedia. */
+  author: WpAuthor | null;
+  /** Nama penulis (kompatibilitas); sama dengan author?.name. */
   authorName: string | null;
   categories: WpTerm[];
   tags: WpTerm[];

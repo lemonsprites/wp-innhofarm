@@ -27,6 +27,8 @@ export interface GetPostsOptions {
   perPage?: number;
   categorySlug?: string;
   tagSlug?: string;
+  /** Filter berita berdasarkan ID penulis WordPress. */
+  authorId?: number;
 }
 
 /**
@@ -73,13 +75,17 @@ export async function getPosts(
         _embed: 1,
         categories: categoryId,
         tags: tagId,
+        author: options.authorId,
         status: preview ? PREVIEW_STATUSES : undefined,
       },
       preview,
+      // Basic Auth membuat WP menyertakan _embedded.author (endpoint users
+      // diblokir untuk pengunjung anonim oleh mu-plugin).
+      auth: true,
     });
 
     return {
-      posts: data.map(mapWpPost),
+      posts: data.map((raw) => mapWpPost(raw)),
       page,
       perPage,
       total,
@@ -111,6 +117,7 @@ export async function getPostBySlug(slug: string): Promise<WpPost | null> {
       status: preview ? PREVIEW_STATUSES : undefined,
     },
     preview,
+    auth: true,
   });
 
   const raw = data[0];

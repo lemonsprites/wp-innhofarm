@@ -46,6 +46,11 @@ export interface WpFetchOptions {
   params?: Record<string, WpQueryValue>;
   /** Konten draft/privat: tambahkan context=edit + Basic Auth Application Password. */
   preview?: boolean;
+  /**
+   * Kirim Basic Auth Application Password untuk endpoint yang dibatasi dari
+   * pengunjung anonim (mis. wp/v2/users untuk profil penulis).
+   */
+  auth?: boolean;
   signal?: AbortSignal;
 }
 
@@ -66,7 +71,7 @@ export async function wpFetch<T>(
   path: string,
   options: WpFetchOptions = {},
 ): Promise<WpFetchResult<T>> {
-  const { params = {}, preview = false, signal } = options;
+  const { params = {}, preview = false, auth = false, signal } = options;
 
   const url = new URL(`${getWpBaseUrl()}/wp-json/${path.replace(/^\/+/, "")}`);
   for (const [key, value] of Object.entries(params)) {
@@ -76,16 +81,20 @@ export async function wpFetch<T>(
   if (preview) url.searchParams.set("context", "edit");
 
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (preview) {
-    const auth = getAuthHeader();
-    if (!auth) {
-      throw new WpRequestError(
-        "Mode pratinjau membutuhkan WORDPRESS_AUTH_USER dan WORDPRESS_AUTH_PASSWORD (Application Password).",
-        500,
-        url.toString(),
-      );
+  if (preview || auth) {
+    const authHeader = getAuthHeader();
+    if (!authHeader) {
+      if (preview) {
+        throw new WpRequestError(
+          "Mode pratinjau membutuhkan WORDPRESS_AUTH_USER dan WORDPRESS_AUTH_PASSWORD (Application Password).",
+          500,
+          url.toString(),
+        );
+      }
+      // Tanpa kredensial, lanjutkan sebagai anonim; endpoint publik tetap jalan.
+    } else {
+      headers.Authorization = authHeader;
     }
-    headers.Authorization = auth;
   }
 
   let lastError: unknown;

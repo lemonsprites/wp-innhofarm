@@ -13,7 +13,8 @@ WordPress tetap menjadi sumber konten (di `WORDPRESS_API_URL`), sementara situs 
 - **Landing compro lembaga** `/`: hero foto full-width + overlay hijau, strip identitas/legalitas, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, ringkasan keterbukaan informasi publik, **section Fitur Kontribusi placeholder (Segera Hadir)**, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
 - **Fitur Kontribusi placeholder**: `/kontribusi` (fitur kontribusi bertanda **Segera Hadir / Sedang dikembangkan** — belum menerima kontribusi/donasi/pembayaran; berisi status kesiapan, 3 pratinjau program, alur kerja, dan progress bar placeholder tanpa angka fiktif), ditambah section di beranda, badge **Segera** di navigasi, tautan footer, dan entri sitemap. URL lama `/crowdfunding` di-redirect permanen (308) ke `/kontribusi`.
 - **Halaman profil & tata kelola**: `/profil` (profil dari WP page + visi/misi/nilai/legalitas + data identitas resmi + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola), `/program` (Program & Layanan: cara kerja + 4 fokus program), `/informasi-publik` (Pusat Informasi Publik: identitas/legalitas, daftar dokumen publik + status, prosedur permohonan informasi), `/informasi-publik/laporan` (Laporan & Transparansi: prinsip, area pertanggungjawaban, status laporan), `/faq` (pertanyaan umum dengan accordion + FAQPage JSON-LD), `/pengaduan` (kanal pengaduan & aspirasi + alur penanganan), `/kontak` (route khusus: kartu kontak email/WA/sekretariat, keperluan, peta lokasi).
-- **Portal berita**: `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + tagar + tombol berbagi + komentar + JSON-LD), `/[slug]` (halaman statis WordPress lainnya).
+- **Portal berita**: `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + **byline penulis** + **kotak profil penulis** + tagar + tombol berbagi + **berita terkait** berbobot kategori/tagar + komentar + JSON-LD Person), `/[slug]` (halaman statis WordPress lainnya).
+- **Profil penulis**: `/penulis` (daftar tim penulis) dan `/penulis/[slug]` (+ `/penulis/[slug]/page/[page]`) menampilkan avatar, bio (Biographical Info WordPress), jumlah berita, serta seluruh berita penulis. Byline di artikel dan kartu berita menaut ke halaman profil penulis. Data penulis diambil dari user WordPress role Administrator/Editor/Author memakai Application Password server-side; endpoint `wp/v2/users` tetap diblokir untuk pengunjung anonim.
 - **Informasi publik di WordPress**: 3 pengumuman (post) ditambahkan via REST API untuk menautkan pusat informasi publik, kanal pengaduan, dan halaman program.
 - **Dokumentasi**: CPT `dokumentasi` + taksonomi `kategori_dokumentasi` (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Halaman `/dokumentasi`, `/dokumentasi/page/[page]` (paginasi path-based, ISR), `/dokumentasi/[slug]`.
 - **Galeri**: `/galeri` + `/galeri/page/[page]` (ISR) dari Media Library WordPress (`parent=0`) dengan lightbox (client component, keyboard prev/next/Escape).
@@ -49,7 +50,9 @@ app/
     berita/kategori/page.tsx      # Jelajah kategori + tagar
     berita/kategori/[slug]/       # Arsip kategori (+ page/[page])
     berita/tag/[slug]/            # Arsip tagar (+ page/[page])
-    berita/[slug]/page.tsx        # Detail berita: tagar, share, komentar (+ _components/)
+    berita/[slug]/page.tsx        # Detail berita: penulis, tagar, share, berita terkait, komentar (+ _components/)
+    penulis/page.tsx              # Daftar tim penulis
+    penulis/[slug]/page.tsx       # Profil penulis + berita (+ page/[page])
     dokumentasi/page.tsx          # Daftar dokumentasi (+ page/[page], [slug], _components/)
     galeri/page.tsx               # Galeri (+ page/[page], _components/)
     kebijakan-privasi/page.tsx    # Halaman legal: Kebijakan Privasi (wajib AdSense)
@@ -97,7 +100,7 @@ temp/                             # bahan mentah foto/video (di-.gitignore)
    | Variabel | Keterangan |
    | --- | --- |
    | `WORDPRESS_API_URL` | Base URL WordPress/CMS: `https://cms.innhofarm.org` (tanpa trailing slash) |
-   | `WORDPRESS_AUTH_USER` / `WORDPRESS_AUTH_PASSWORD` | User + **Application Password** (WP Admin → Users → Profile → Application Passwords) untuk Draft Mode. Bukan password login akun |
+   | `WORDPRESS_AUTH_USER` / `WORDPRESS_AUTH_PASSWORD` | User + **Application Password** (WP Admin → Users → Profile → Application Passwords) untuk Draft Mode, moderasi komentar, dan profil penulis (`wp/v2/users`). Bukan password login akun |
    | `REVALIDATE_SECRET` | Secret acak (`openssl rand -hex 32`), sama dengan `HEADLESS_REVALIDATE_SECRET` di wp-config.php |
    | `DRAFT_SECRET` | Secret acak berbeda (`openssl rand -hex 32`), sama dengan `HEADLESS_DRAFT_SECRET` di wp-config.php |
    | `NEXT_PUBLIC_SITE_URL` | URL publik Next.js: dev `http://localhost:3000`, produksi `https://innhofarm.org`. Di-inline saat build → rebuild setelah berubah |
@@ -106,7 +109,7 @@ temp/                             # bahan mentah foto/video (di-.gitignore)
    | `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA` / `_BERITA` / `_ARTIKEL` / `_ARSIP` | Slot ID unit iklan (angka). Kosong = slot tidak dirender |
 
 2. **WordPress**:
-   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, webhook attachment, term `post_tag` dengan slug, dan webhook komentar).
+   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, webhook attachment, term `post_tag` dengan slug, webhook komentar, dan webhook perubahan profil penulis).
    - Setelah menimpa mu-plugin, buka **Settings → Permalinks → Save** sekali agar rewrite CPT aktif. Di WP Admin akan muncul menu **Dokumentasi**.
    - Tambahkan konstanta di `wp-config.php`:
 
@@ -147,7 +150,8 @@ Saat pindah ke domain utama:
 5. Pastikan domain utama mengarah ke aplikasi Next.js (bukan WordPress lama di `public_html`).
 Panduan konten WordPress (Gutenberg, tanpa Elementor)
 
-- **Berita** → menu **Posts**: judul, konten blok Gutenberg, **Category** (bisa lebih dari satu), **Tags**, **Featured image**, excerpt opsional. Tampil di `/berita` (portal: 3 berita terbaru jadi sorotan slideshow, 3 berikutnya jadi headline pendamping, sisanya di arsip) dan `/berita/{slug}`. Untuk tampilan terbaik, unggah **Featured image** lanskap (16:10).
+- **Berita** → menu **Posts**: judul, konten blok Gutenberg, **Author** (pilih penulis), **Category** (bisa lebih dari satu), **Tags**, **Featured image**, excerpt opsional. Tampil di `/berita` (portal: 3 berita terbaru jadi sorotan slideshow, 3 berikutnya jadi headline pendamping, sisanya di arsip) dan `/berita/{slug}`. Untuk tampilan terbaik, unggah **Featured image** lanskap (16:10).
+- **Penulis** → menu **Users** di WP Admin: buat/tambah user dengan role **Author**, **Editor**, atau **Administrator**. Isi **Display name** (tampil sebagai nama penulis), **Biographical Info** (bio di kotak penulis & halaman profil), dan avatar Gravatar (email). Slug halaman profil mengikuti *user nicename* WordPress (`/penulis/{slug}`); tanpa login ke WP, author dapat dipilih di panel **Author** pada editor post. User role Subscriber/Contributor tidak ditampilkan di daftar penulis publik.
   - Kategori berita yang disarankan (semua sudah tersedia di WP + deskripsi): **Kegiatan**, **Program**, **Pengumuman**, **Pertanian**, **Pemberdayaan Masyarakat**, **Ketahanan Pangan**, **Kemitraan** → masing-masing punya halaman `/berita/kategori/{slug}` dan terdaftar di `/berita/kategori`.
   - Tagar bawaan: `pertanian-berkelanjutan`, `pemberdayaan-masyarakat`, `ketahanan-pangan`, `kolaborasi`, `pameran`, `legalitas`, `ciamis` → halaman arsip `/berita/tag/{slug}`. Tambah/ubah bebas di WP → **Posts → Tags**.
 - **Komentar** → moderasi di WP Admin → **Comments**: komentar dari formulir situs masuk berstatus *Pending* (`hold`), tampil setelah disetujui (*Approve*). Cache komentar 1 menit + webhook mu-plugin untuk invalidasi instan.
@@ -193,8 +197,9 @@ Dengan `cacheComponents: true`, caching bersifat opt-in:
   - tag `galeri` → galeri foto (media library);
   - tag `categories`, `category-{slug}` → daftar & arsip kategori berita;
   - tag `tags`, `tag-{slug}` → daftar & arsip tagar berita;
+  - tag `authors`, `author-{slug}` → daftar & profil penulis;
   - tag `comments`, `comments-{postId}` → komentar berita (`cacheLife("minutes")`, revalidate 1 menit).
-- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, dan `kategori_dokumentasi` → tag `dokumentasi`), serta perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`).
+- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, dan `kategori_dokumentasi` → tag `dokumentasi`), perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`), serta perubahan profil penulis (`profile_update`, `user_register` → tag `authors`, `author-{slug}`, `posts`).
 - Route handler memanggil `revalidateTag(tag, { expire: 0 })` sehingga request berikutnya langsung mengambil data segar.
 - Detail berita/halaman/dokumentasi memakai `generateStaticParams` + `ensureStatic = "navigation" (pola ISR Cache Components): slug yang ada diprerender saat build, slug baru di-generate saat pertama diminta lalu disimpan; slug tidak dikenal langsung 404.
 - Paginasi `/dokumentasi/page/[page]` & `/galeri/page/[page]` memakai path static (tanpa `searchParams`) agar tetap ISR

@@ -2,11 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdBanner } from "@/components/ads/ad-banner";
+import { AuthorCard } from "@/components/author-card";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ShareButtons } from "@/components/share-buttons";
 import { WpContent } from "@/components/wp-content";
 import { formatDate, readingTime } from "@/lib/format";
-import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  serializeJsonLd,
+} from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { getPostBySlug } from "@/lib/wp";
 import { PostComments } from "./post-comments";
@@ -29,7 +34,7 @@ export async function PostArticle({ params }: { params: Params }) {
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
-  const canonicalUrl = `${siteConfig.url}${post.link}`;
+  const canonicalUrl = absoluteUrl(post.link);
   const primaryCategory = post.categories[0];
   const keywords = post.tags.map((tag) => tag.name);
 
@@ -56,11 +61,21 @@ export async function PostArticle({ params }: { params: Params }) {
         ]
       : undefined,
     articleSection: primaryCategory?.name,
-    author: {
-      "@type": post.authorName ? "Person" : "Organization",
-      name: post.authorName ?? siteConfig.name,
-      ...(post.authorName ? {} : { url: siteConfig.url }),
-    },
+    author: post.author
+      ? {
+          "@type": "Person",
+          name: post.author.name,
+          url: absoluteUrl(post.author.link),
+          ...(post.author.description
+            ? { description: post.author.description }
+            : {}),
+          ...(post.author.avatarUrl ? { image: post.author.avatarUrl } : {}),
+        }
+      : {
+          "@type": "Organization",
+          name: siteConfig.name,
+          url: siteConfig.url,
+        },
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
@@ -136,12 +151,19 @@ export async function PostArticle({ params }: { params: Params }) {
           {post.title}
         </h1>
 
-        {post.authorName ? (
-          <p className="mt-3 text-sm text-stone-600">
-            Oleh{" "}
-            <span className="font-medium text-stone-800">{post.authorName}</span>
-          </p>
-        ) : null}
+        <p className="mt-3 text-sm text-stone-600">
+          Oleh{" "}
+          {post.author ? (
+            <Link
+              href={post.author.link}
+              className="font-medium text-stone-800 underline-offset-2 transition-colors hover:text-emerald-700 hover:underline"
+            >
+              {post.author.name}
+            </Link>
+          ) : (
+            <span className="font-medium text-stone-800">{siteConfig.name}</span>
+          )}
+        </p>
       </header>
 
       {post.image ? (
@@ -197,7 +219,15 @@ export async function PostArticle({ params }: { params: Params }) {
         </div>
       </div>
 
-      <RelatedPosts currentId={post.id} categorySlug={primaryCategory?.slug} />
+      {post.author ? (
+        <AuthorCard author={post.author} className="mt-10" />
+      ) : null}
+
+      <RelatedPosts
+        currentId={post.id}
+        categorySlug={primaryCategory?.slug}
+        tags={post.tags}
+      />
       <PostComments postId={post.id} commentsOpen={post.commentsOpen} />
     </article>
   );

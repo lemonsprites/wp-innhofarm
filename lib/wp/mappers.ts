@@ -2,6 +2,8 @@ import { getWpBaseUrl } from "./client";
 import { decodeHtmlEntities, rewriteInternalLinks, stripHtml } from "./html";
 import { sanitizeWpHtml } from "./sanitize";
 import type {
+  WpAuthor,
+  WpAuthorRaw,
   WpComment,
   WpCommentRaw,
   WpDokumentasi,
@@ -98,14 +100,72 @@ function mapContentBase(raw: WpPostRaw) {
   };
 }
 
-export function mapWpPost(raw: WpPostRaw): WpPost {
+/** Normalisasi profil penulis WordPress (user). */
+export function mapWpAuthor(raw: WpAuthorRaw | undefined): WpAuthor | null {
+  if (!raw || typeof raw.id !== "number" || !raw.slug || !raw.name) return null;
+  const name = decodeHtmlEntities(raw.name).trim();
+  const slug = raw.slug.trim();
+  if (!name || !slug) return null;
+
+  const description = stripHtml(
+    decodeHtmlEntities(raw.description ?? ""),
+  ).trim();
+
+  const avatarUrls = raw.avatar_urls ?? {};
+  const avatarSource =
+    avatarUrls["96"] ??
+    avatarUrls["48"] ??
+    avatarUrls["24"] ??
+    Object.values(avatarUrls).find(Boolean);
+  let avatarUrl: string | null = avatarSource ?? null;
+  if (avatarUrl) {
+    try {
+      const parsed = new URL(avatarUrl);
+      if (parsed.searchParams.has("s")) parsed.searchParams.set("s", "192");
+      avatarUrl = parsed.toString();
+    } catch {
+      // URL avatar tidak valid — pakai nilai apa adanya.
+    }
+  }
+
+  let website: string | null = null;
+  if (raw.url) {
+    try {
+      const parsed = new URL(raw.url);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        website = parsed.toString();
+      }
+    } catch {
+      // abaikan URL situs yang tidak valid
+    }
+  }
+
+  return {
+    id: raw.id,
+    name,
+    slug,
+    description,
+    avatarUrl,
+    link: `/penulis/${encodeURIComponent(slug)}`,
+    website,
+  };
+}
+
+export function mapWpPost(
+  raw: WpPostRaw,
+  authorOverride?: WpAuthor | null,
+): WpPost {
   const base = mapContentBase(raw);
-  const authorName = raw._embedded?.author?.[0]?.name;
+  const author =
+    authorOverride !== undefined
+      ? authorOverride
+      : mapWpAuthor(raw._embedded?.author?.[0]);
 
   return {
     ...base,
     link: `/berita/${raw.slug}`,
-    authorName: authorName ? decodeHtmlEntities(authorName) : null,
+    author,
+    authorName: author?.name ?? null,
     categories: mapTerms(raw._embedded),
     tags: mapTerms(raw._embedded, "post_tag"),
     commentsOpen: raw.comment_status !== "closed",

@@ -85,6 +85,12 @@ const nextConfig: NextConfig = {
         hostname: wordpressHost.hostname,
         pathname: "/wp-content/uploads/**",
       },
+      // Avatar penulis dari profil WordPress (Gravatar).
+      {
+        protocol: "https",
+        hostname: "secure.gravatar.com",
+        pathname: "/avatar/**",
+      },
     ],
   },
   turbopack: {

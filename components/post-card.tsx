@@ -56,8 +56,19 @@ export function PostCard({ post, priority = false }: PostCardProps) {
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <p className="text-xs text-stone-500">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
           <time dateTime={post.date}>{formatDate(post.date)}</time>
+          {post.author ? (
+            <>
+              <span aria-hidden>·</span>
+              <Link
+                href={post.author.link}
+                className="relative z-10 font-medium text-stone-600 transition-colors hover:text-emerald-700"
+              >
+                {post.author.name}
+              </Link>
+            </>
+          ) : null}
         </p>
 
         <h3 className="text-lg font-semibold leading-snug tracking-tight text-stone-900">

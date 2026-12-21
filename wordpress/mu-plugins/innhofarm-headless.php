@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Innhofarm Headless Bridge
  * Description: Jembatan WordPress -> Next.js: webhook revalidasi on-demand, tautan Draft Mode untuk preview, dan hardening dasar.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Yayasan Mitra Innhofarm Nusantara
  * License: GPL-2.0-or-later
  *
@@ -241,6 +241,22 @@ add_action('wp_insert_comment', 'innhofarm_headless_handle_comment_change', 10, 
 add_action('edit_comment', 'innhofarm_headless_handle_comment_change', 10, 2);
 add_action('deleted_comment', 'innhofarm_headless_handle_comment_change', 10, 2);
 add_action('wp_set_comment_status', 'innhofarm_headless_handle_comment_status', 10, 2);
+
+/* Perubahan profil penulis -> revalidate cache penulis & berita. */
+function innhofarm_headless_handle_author_change($user_id): void {
+	$user = get_userdata($user_id);
+	if (!$user instanceof WP_User) {
+		return;
+	}
+	innhofarm_headless_send_webhook(
+		array(
+			'action' => 'author',
+			'slug'   => $user->user_nicename,
+		)
+	);
+}
+add_action('profile_update', 'innhofarm_headless_handle_author_change', 10, 1);
+add_action('user_register', 'innhofarm_headless_handle_author_change', 10, 1);
 
 /* -------------------------------------------------------------------------
  * 2. Tautan Preview di WordPress -> /api/draft (Next.js Draft Mode)

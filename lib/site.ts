@@ -52,5 +52,6 @@ export const siteConfig = {
     { href: "/berita", label: "Berita" },
     { href: "/dokumentasi", label: "Dokumentasi" },
     { href: "/galeri", label: "Galeri" },
+    { href: "/penulis", label: "Tim Penulis" },
   ],
 } as const;
