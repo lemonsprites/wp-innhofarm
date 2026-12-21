@@ -73,6 +73,7 @@ lib/
     client.ts | types.ts | mappers.ts | html.ts | seo.ts | sanitize.ts | preview.ts
     queries/posts.ts | pages.ts | dokumentasi.ts | gallery.ts | categories.ts | tags.ts | comments.ts | entries.ts
 wordpress/mu-plugins/innhofarm-headless.php
+wordpress/deploy-unzip.php        # Endpoint PHP ekstrak build.zip (upload sekali ke cms docroot)
 assets/logo-innho.png             # logo sumber
 temp/                             # bahan mentah foto/video (di-.gitignore)
 ```
@@ -216,9 +217,11 @@ Catatan: draft tanpa slug (baru berupa auto-draft) belum bisa dipratinjau lewat 
 
 ## Deploy otomatis ke cPanel via GitHub Actions (FTP)
 
-Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau manual (`workflow_dispatch`): install → `BUILD_STANDALONE=1 pnpm build` (output standalone) → typecheck & lint → menyusun `deploy/` (`server.js` + `node_modules` minimal + `.next/static` + `public` + `.env.production` dari Secrets + `tmp/restart.txt`) → upload via FTP ke cPanel → Node.js App restart otomatis.
+Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau manual (`workflow_dispatch`): install → `BUILD_STANDALONE=1 pnpm build` (output standalone) → typecheck & lint → menyusun `deploy/` (`server.js` + `node_modules` minimal + `.next/static` + `public` + `.env.production` dari Secrets + `tmp/restart.txt`) → **memadatkan `deploy/` menjadi satu `build.zip`** → upload `build.zip` via FTP (lftp) → memanggil endpoint PHP `deploy-unzip.php` (POST + header token) yang mengekstrak zip, menghapus `build.zip`, lalu restart cPanel Node.js App lewat `tmp/restart.txt`.
 
-**Root FTP = `public_html`.** Karena user FTP Anda langsung berada di `public_html`, `server-dir` memakai `/` (default). Semua isi `deploy/` diunggah langsung ke `public_html`: `server.js`, `package.json`, `.next/`, `node_modules/`, `public/`, `.env.production`, dan `tmp/restart.txt`.
+Cara ini hanya mengirim **1 file** lewat FTP (bukan ratusan/ribuan file `node_modules`), jadi jauh lebih cepat di koneksi FTP cPanel.
+
+**Penting — Application root di luar `public_html`.** cPanel Node.js Selector menolak Application root `public_html` (`Error Directory "public_html" not allowed`). Gunakan folder terpisah, mis. `nextapp` (`/home/USER/nextapp`). Buat **FTP account khusus deploy** dengan **Directory `nextapp`** agar login FTP langsung berada di root aplikasi (`/` = `nextapp`); workflow default `FTP_SERVER_DIR=/` lalu mengunggah `build.zip` ke `/home/USER/nextapp/build.zip`. Bila memakai FTP account yang root-nya home direktori, isi secret `FTP_SERVER_DIR=/nextapp/`.
 
 **GitHub Secrets** (Settings → Secrets and variables → Actions):
 
@@ -226,9 +229,10 @@ Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau
 | --- | --- | --- |
 | `FTP_SERVER` | ya | Hostname FTP cPanel |
 | `FTP_USERNAME` / `FTP_PASSWORD` | ya | Kredensial FTP cPanel |
-| `FTP_SERVER_DIR` | tidak | Default `/` = root FTP (= `public_html` Anda). Isi hanya bila root FTP bukan `public_html` |
+| `FTP_SERVER_DIR` | tidak | Default `/` = root FTP (FTP account yang di-chroot ke `nextapp`). Isi `/nextapp/` bila memakai FTP user home direktori |
 | `FTP_PORT` | tidak | Default `21` |
-| `FTP_PROTOCOL` | tidak | `ftps` (default) atau `ftp` |
+| `DEPLOY_URL` | ya | URL endpoint PHP, mis. `https://cms.innhofarm.org/deploy-unzip.php` |
+| `DEPLOY_TOKEN` | ya | Token acak 64 hex — **harus sama** dengan konstanta `DEPLOY_TOKEN` di `wordpress/deploy-unzip.php` |
 | `WORDPRESS_API_URL` | tidak | Default `https://cms.innhofarm.org` |
 | `WORDPRESS_AUTH_USER` / `WORDPRESS_AUTH_PASSWORD` | ya | User & Application Password WordPress |
 | `REVALIDATE_SECRET` / `DRAFT_SECRET` | ya | Sama dengan konstanta di `wp-config.php` |
@@ -241,17 +245,25 @@ Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau
 - `output: "standalone"` hanya aktif bila `BUILD_STANDALONE=1` (dipakai workflow). Build lokal tetap `pnpm build` + `pnpm start`.
 - Untuk deploy lokal/CI manual: `BUILD_STANDALONE=1 pnpm build`, lalu salin isi `.next/standalone` + `.next/static` + `public` ke server dan jalankan `node server.js`.
 
-**Persiapan `public_html` (sekali saja, sebelum deploy pertama):**
-1. Backup dulu isi `public_html` (terutama file WordPress lama seperti `index.php`, `wp-admin/`, `wp-includes/`, `wp-content/`, `wp-config.php`, dan `.htaccess` lama).
-2. Hapus file WordPress lama tersebut dari `public_html` agar tidak bercampur dengan aplikasi Next.js. **Jangan hapus** `cgi-bin/` dan `.well-known/` bila ada.
-3. Jangan menaruh file rahasia di dalam `public/` — `.env.production` dan `server.js` berada di root aplikasi dan tidak disajikan sebagai file statis.
+**Endpoint PHP `wordpress/deploy-unzip.php` (sekali pasang):**
+1. Buat token acak: `openssl rand -hex 32` → simpan sebagai GitHub Secret `DEPLOY_TOKEN`.
+2. Edit `wordpress/deploy-unzip.php`: ganti `DEPLOY_TOKEN` dengan token tadi dan `TARGET_DIR` dengan path absolut Application root Next.js (mis. `/home/USER/nextapp` — lihat path di cPanel File Manager). **Jangan commit token asli ke git** — setelah upload ke server, biarkan versi repo tetap placeholder (atau edit langsung file di server via cPanel File Manager).
+3. Upload file tersebut lewat cPanel File Manager ke docroot subdomain PHP (mis. docroot `cms.innhofarm.org`) dengan nama `deploy-unzip.php`, sehingga URL-nya `https://cms.innhofarm.org/deploy-unzip.php`. Simpan URL itu sebagai GitHub Secret `DEPLOY_URL`. (Butuh PHP ≥ 7.4 dengan ekstensi `ZipArchive`, standar di cPanel.)
+4. Endpoint hanya menerima `POST` + header `X-Deploy-Token` (token tidak lewat query string agar tidak tercatat di log), memvalidasi entri zip (menolak path traversal), membersihkan `.next/static` & `.next/server` lama, mengekstrak ke `TARGET_DIR`, menghapus `build.zip`, lalu menyentuh `tmp/restart.txt` untuk restart Passenger.
+5. Cek cepat: buka URL endpoint di browser (GET) → harus membalas `405 Metode harus POST.`; artinya script aktif dan tidak bisa dipicu lewat URL biasa. Untuk keamanan ekstra, rename file setelah tidak dipakai.
 
-**Setup Node.js App di cPanel (sekali saja):**
-1. cPanel → **Setup Node.js App** → Create Application.
-2. Node.js version **24** (≥ 20.9), Application mode **Production**, **Application root** = `public_html`, **Application URL** = `innhofarm.org`, **Application startup file** = `server.js`.
-3. Simpan, lalu jalankan restart sekali. Upload berikutnya akan restart otomatis lewat `tmp/restart.txt`.
-4. Verifikasi setelah deploy: `https://innhofarm.org/ads.txt`, `https://innhofarm.org/admin` (redirect ke WP Admin), `https://innhofarm.org/kebijakan-privasi`.
-5. Jangan menimpa `.htaccess` yang dibuat/dibutuhkan cPanel untuk Passenger dengan file lain; bila ada `.htaccess` lama dari WordPress, hapus saja pada langkah persiapan di atas.
+**Persiapan awal (sekali saja, sebelum deploy pertama):**
+1. Backup lalu kosongkan file WordPress lama di `public_html` (`index.php`, `wp-admin/`, `wp-includes/`, `wp-content/`, `wp-config.php`, `.htaccess` lama) — `public_html` bukan lagi root aplikasi. **Jangan hapus** `cgi-bin/` dan `.well-known/` bila ada.
+2. cPanel → **FTP Accounts** → Add FTP Account: isi **Directory** `nextapp` (user FTP akan langsung berada di `/home/USER/nextapp`, terbaca `/` di klien FTP), izin Read/Write. Simpan sebagai secrets `FTP_USERNAME` & `FTP_PASSWORD` (boleh juga mengubah directory FTP account lama menjadi `nextapp`).
+3. cPanel → **Setup Node.js App** → Create Application:
+   - **Node.js version**: 24 (≥ 20.9) · **Application mode**: Production
+   - **Application root**: `nextapp` (harus di luar `public_html` — `public_html` ditolak cPanel)
+   - **Application URL**: `innhofarm.org` dengan path `/`
+   - **Application startup file**: `server.js`
+4. Simpan, lalu jalankan restart sekali (bila diminta folder belum ada, buat dulu folder `nextapp` lewat File Manager). Upload berikutnya restart otomatis lewat `nextapp/tmp/restart.txt`.
+5. Verifikasi setelah deploy: `https://innhofarm.org/ads.txt`, `https://innhofarm.org/admin` (redirect ke WP Admin), `https://innhofarm.org/kebijakan-privasi`.
+
+Catatan keamanan: `.env.production` dan `server.js` berada di root aplikasi `nextapp` (di luar `public/`) sehingga tidak disajikan sebagai file statis — jangan memindahkannya ke `public/`.
 
 ## Catatan penting
 

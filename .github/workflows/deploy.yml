@@ -110,23 +110,71 @@ jobs:
           echo "--- isi deploy/ ---"
           ls -la deploy | head -25
 
-      - name: Deploy via FTP to cPanel
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || 21 }}
-          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
-          local-dir: ./deploy/
-          # FTP user langsung berada di public_html → root FTP "/" = public_html.
-          # Isi secret FTP_SERVER_DIR hanya bila root FTP berbeda dari public_html.
-          server-dir: ${{ secrets.FTP_SERVER_DIR || '/' }}
-          # Jangan hapus file lain di public_html (mis. .well-known, cgi-bin).
-          dangerous-clean-slate: false
-          exclude: |
-            **/.DS_Store
-            **/.git/**
-            **/.gitignore
-            **/node_modules/.cache/**
-            **/*.map
+          # Buat SATU arsip build.zip (termasuk dotfiles: .next/, .env.production)
+          # agar upload FTP hanya mengirim 1 file; ekstraksi dilakukan endpoint PHP.
+          rm -f build.zip
+          python3 - <<'PY'
+          import os
+          import zipfile
+
+          with zipfile.ZipFile("build.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+              for root, _dirs, files in os.walk("deploy"):
+                  for name in files:
+                      full = os.path.join(root, name)
+                      zf.write(full, os.path.relpath(full, "deploy"))
+          print("build.zip dibuat")
+          PY
+          ls -lh build.zip
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+          lftp --version | head -1
+
+      - name: Upload build.zip via FTP
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT || 21 }}
+          # Root FTP "/" = Application root cPanel (mis. nextapp, di luar public_html).
+          # Buat FTP account khusus dengan Directory = nextapp; bila FTP user
+          # root-nya home direktori, isi secret FTP_SERVER_DIR = /nextapp/.
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || '/' }}
+        run: |
+          set -euo pipefail
+          echo "Mengunggah build.zip ke ${FTP_SERVER}:${FTP_PORT} -> ${FTP_SERVER_DIR}"
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p "$FTP_PORT" "$FTP_SERVER" <<EOF
+          set cmd:fail-exit yes
+          set ftp:ssl-allow true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate false
+          set net:max-retries 3
+          set net:timeout 25
+          set net:reconnect-interval-base 5
+          cd ${FTP_SERVER_DIR}
+          rm -f build.zip
+          put ./build.zip
+          bye
+          EOF
+          echo "Upload build.zip selesai."
+
+      - name: Extract build.zip via PHP endpoint & restart
+        shell: bash
+        env:
+          DEPLOY_URL: ${{ secrets.DEPLOY_URL }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_URL}" ] || [ -z "${DEPLOY_TOKEN}" ]; then
+            echo "Secret DEPLOY_URL / DEPLOY_TOKEN belum diisi." >&2
+            exit 1
+          fi
+          echo "Memanggil endpoint ekstrak: ${DEPLOY_URL}"
+          curl -fsS --max-time 300 -X POST \
+            -H "X-Deploy-Token: ${DEPLOY_TOKEN}" \
+            "${DEPLOY_URL}"
+          echo
+          echo "Ekstraksi build.zip & restart Passenger selesai."
