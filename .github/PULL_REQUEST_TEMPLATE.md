@@ -26,7 +26,7 @@ Jelaskan langkah verifikasi dan hasilnya (sertakan screenshot/log bila relevan):
 
 ## Checklist
 
-- [ ] Branch dibuat dari `main` terbaru dan tidak bernama `main`
+- [ ] Branch dibuat dari `master` terbaru dan tidak bernama `master`
 - [ ] `pnpm verify` lulus (lint + typegen + typecheck)
 - [ ] `pnpm build` lulus bila mengubah route, query/data, SEO, atau komponen halaman
 - [ ] Diuji di mobile & desktop (tidak ada overflow/regresi layout)

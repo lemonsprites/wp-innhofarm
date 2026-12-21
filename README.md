@@ -152,7 +152,7 @@ Selama Publisher ID kosong/placeholder, script dan slot AdSense tidak dirender.
 
 ## Deploy ke cPanel
 
-Push ke `main` menjalankan `.github/workflows/deploy.yml`:
+Push ke `master` menjalankan `.github/workflows/deploy.yml`:
 
 1. `BUILD_STANDALONE=1 pnpm build`
 2. Menyusun folder `deploy/` (standalone server, `.next/static`, `public`, `.env.production`)
@@ -178,9 +178,9 @@ Jika muncul **503**:
 
 Lihat panduan lengkap di [`CONTRIBUTING.md`](./CONTRIBUTING.md). Ringkasnya:
 
-1. Buat branch dari `main` (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`).
+1. Buat branch dari `master` (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`).
 2. Jalankan `pnpm verify` dan `pnpm build` bila mengubah route/data.
-3. Gunakan Conventional Commits dan buka PR ke `main` dengan template yang tersedia.
+3. Gunakan Conventional Commits dan buka PR ke `master` dengan template yang tersedia.
 4. Jangan commit secret atau file generated.
 
 ## Catatan penting
