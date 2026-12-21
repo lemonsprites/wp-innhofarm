@@ -5,16 +5,17 @@ import { Reveal } from "@/components/motion/reveal";
 import { aboutContent, managementPrinciples } from "@/lib/content";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
+import { buildArchiveMetadata } from "@/lib/wp/seo";
 import { OrgChart } from "./_components/org-chart";
 
 const DESCRIPTION =
   "Struktur organisasi dan pembagian peran Dewan Pembina, Dewan Pengawas, Pengurus Harian, serta Bidang di Yayasan Mitra Innhofarm Nusantara.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildArchiveMetadata({
   title: "Struktur Kepengurusan",
   description: DESCRIPTION,
-  alternates: { canonical: `${siteConfig.url}/struktur-kepengurusan` },
-};
+  path: "/struktur-kepengurusan",
+});
 
 export default function StrukturKepengurusanPage() {
   const jsonLd = webPageJsonLd({
