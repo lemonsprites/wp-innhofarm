@@ -8,8 +8,21 @@ import {
   getTags,
 } from "@/lib/wp";
 
-/** Slug halaman WP yang tidak didaftarkan terpisah di sitemap. */
-const HIDDEN_PAGE_SLUGS = new Set(["home", "profil", "tentang-kami", "about"]);
+/** Slug halaman yang ditangani route khusus Next.js (tidak didaftarkan ganda). */
+const HIDDEN_PAGE_SLUGS = new Set([
+  "home",
+  "profil",
+  "tentang-kami",
+  "about",
+  "struktur-kepengurusan",
+  "program",
+  "informasi-publik",
+  "faq",
+  "pengaduan",
+  "kontak",
+  "kebijakan-privasi",
+  "disclaimer",
+]);
 
 function toDate(iso: string | undefined): Date | undefined {
   if (!iso) return undefined;
@@ -58,6 +71,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteConfig.url}/struktur-kepengurusan`,
       changeFrequency: "monthly",
       priority: 0.6,
+    },
+    {
+      url: `${siteConfig.url}/program`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteConfig.url}/informasi-publik`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteConfig.url}/informasi-publik/laporan`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${siteConfig.url}/faq`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${siteConfig.url}/pengaduan`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${siteConfig.url}/kontak`,
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
     {
       url: `${siteConfig.url}/berita`,

@@ -58,7 +58,7 @@ export function PillarCards() {
     <div className="grid gap-4 sm:grid-cols-3">
       {pillars.map((pillar, index) => (
         <HoverLift key={pillar.title} className="h-full">
-          <div className="flex h-full flex-col rounded-sm border border-emerald-100 bg-gradient-to-b from-emerald-50/80 to-white p-6 shadow-sm transition-shadow hover:shadow-md">
+          <div className="flex h-full flex-col rounded-sm border border-stone-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
             <span className="flex h-10 w-10 items-center justify-center rounded-sm bg-emerald-700 text-white shadow-sm">
               {ICONS[index]}
             </span>

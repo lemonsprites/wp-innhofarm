@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { contactInfo } from "@/lib/content";
+import { aboutContent, contactInfo } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 
 /** Tahun saat ini di-cache agar aman untuk prerender Cache Components. */
@@ -16,9 +16,12 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-auto border-t border-stone-200 bg-white">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.2fr] lg:px-8">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_1.05fr_1.1fr] lg:px-8">
         <div>
-          <Link href="/" className="inline-flex items-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-3 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          >
             <Image
               src="/logo-innhofarm.png"
               alt={`Logo ${siteConfig.shortName}`}
@@ -33,15 +36,37 @@ export async function SiteFooter() {
               <span className="text-xs text-stone-500">{siteConfig.tagline}</span>
             </span>
           </Link>
-          <p className="mt-5 max-w-md text-sm leading-6 text-stone-600">
+          <p className="mt-5 max-w-sm text-sm leading-6 text-stone-600">
             {siteConfig.description}
+          </p>
+          <p className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-sm border border-stone-200 bg-stone-50 px-3 py-1.5 text-[11px] text-stone-600">
+            <span className="font-semibold uppercase tracking-wide text-emerald-700">
+              {aboutContent.legal.label}
+            </span>
+            <span>{aboutContent.legal.value}</span>
           </p>
         </div>
 
-        <nav aria-label="Navigasi footer">
+        <nav aria-label="Navigasi footer - jelajahi">
           <p className="text-sm font-semibold text-stone-900">Jelajahi</p>
-          <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
-            {siteConfig.nav.map((item) => (
+          <ul className="mt-4 grid gap-2.5 text-sm">
+            {siteConfig.exploreNav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-stone-600 transition-colors hover:text-emerald-700"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-label="Navigasi footer - informasi publik">
+          <p className="text-sm font-semibold text-stone-900">Informasi Publik</p>
+          <ul className="mt-4 grid gap-2.5 text-sm">
+            {siteConfig.publicInfoNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -55,7 +80,7 @@ export async function SiteFooter() {
         </nav>
 
         <div>
-          <p className="text-sm font-semibold text-stone-900">Kontak</p>
+          <p className="text-sm font-semibold text-stone-900">Kontak Resmi</p>
           <address className="mt-4 space-y-2 text-sm not-italic leading-6 text-stone-600">
             <p>
               {contactInfo.addressLines[0]}
@@ -69,6 +94,15 @@ export async function SiteFooter() {
                 className="text-emerald-700 transition-colors hover:text-emerald-900"
               >
                 {contactInfo.phoneDisplay}
+              </a>
+              <span className="text-stone-300"> · </span>
+              <a
+                href={contactInfo.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-700 transition-colors hover:text-emerald-900"
+              >
+                WhatsApp
               </a>
             </p>
             <p>

@@ -14,12 +14,20 @@ export default function NotFound() {
           Halaman yang Anda cari mungkin sudah dipindahkan atau tidak pernah
           ada.
         </p>
-        <Link
-          href="/"
-          className="mt-7 inline-flex items-center gap-2 rounded-sm bg-emerald-700 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
-        >
-          Kembali ke beranda
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-sm bg-emerald-700 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
+          >
+            Kembali ke beranda
+          </Link>
+          <Link
+            href="/informasi-publik"
+            className="inline-flex items-center gap-2 rounded-sm border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-stone-800 transition-colors hover:border-emerald-300 hover:text-emerald-800"
+          >
+            Informasi Publik
+          </Link>
+        </div>
       </div>
     </main>
   );

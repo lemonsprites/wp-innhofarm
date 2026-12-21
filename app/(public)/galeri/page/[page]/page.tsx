@@ -36,15 +36,20 @@ export default async function GaleriPagedPage(
   if (page > totalPages) notFound();
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <>
       <PageHeader
+        breadcrumbs={[
+          { label: "Beranda", href: "/" },
+          { label: "Galeri", href: "/galeri" },
+          { label: `Halaman ${page}` },
+        ]}
         eyebrow="Galeri"
         title={`Potret kegiatan kami — Halaman ${page}`}
         description="Kumpulan foto kegiatan dan program Yayasan Mitra Innhofarm Nusantara."
       />
-      <div className="mt-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <GalleryView page={page} />
       </div>
-    </div>
+    </>
   );
 }

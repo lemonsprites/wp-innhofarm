@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdBanner } from "@/components/ads/ad-banner";
-import { Reveal } from "@/components/motion/reveal";
+import { SectionHeading } from "@/components/section-heading";
 import { contactInfo } from "@/lib/content";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
@@ -12,6 +12,7 @@ import { HomeGallery } from "./_components/home-gallery";
 import { HomeHero } from "./_components/home-hero";
 import { HomeLatestPosts } from "./_components/home-latest-posts";
 import { HomePrograms } from "./_components/home-programs";
+import { HomePublicInfo } from "./_components/home-public-info";
 
 export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name} — ${siteConfig.tagline}` },
@@ -89,6 +90,7 @@ export default function HomePage() {
       <HomeHero />
       <HomeAbout />
       <HomePrograms />
+      <HomePublicInfo />
 
       <AdBanner
         slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERANDA}
@@ -97,22 +99,19 @@ export default function HomePage() {
       />
 
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <Reveal className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-              Berita terbaru
-            </p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
-              Kabar &amp; gagasan dari lapangan
-            </h2>
-          </div>
-          <Link
-            href="/berita"
-            className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
-          >
-            Semua berita →
-          </Link>
-        </Reveal>
+        <SectionHeading
+          eyebrow="Berita Terbaru"
+          title="Kabar & gagasan dari lapangan"
+          description="Catatan kegiatan, program, dan kabar terbaru dari Yayasan Mitra Innhofarm Nusantara."
+          action={
+            <Link
+              href="/berita"
+              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+            >
+              Semua berita →
+            </Link>
+          }
+        />
 
         <div className="mt-8">
           <HomeLatestPosts />

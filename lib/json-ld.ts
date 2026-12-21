@@ -40,6 +40,44 @@ export interface CollectionJsonLdOptions {
   crumbs: BreadcrumbJsonLdItem[];
 }
 
+export interface WebPageJsonLdOptions {
+  /** schema.org type: "WebPage", "FAQPage", "ContactPage", "AboutPage", dst. */
+  type?: string;
+  name: string;
+  description: string;
+  path: string;
+  crumbs: BreadcrumbJsonLdItem[];
+  /** Properti tambahan (mis. mainEntity untuk FAQPage). */
+  extra?: Record<string, unknown>;
+}
+
+export function webPageJsonLd({
+  type = "WebPage",
+  name,
+  description,
+  path,
+  crumbs,
+  extra = {},
+}: WebPageJsonLdOptions) {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": type,
+      name,
+      description,
+      url: absoluteUrl(path),
+      inLanguage: "id-ID",
+      isPartOf: {
+        "@type": "WebSite",
+        name: siteConfig.name,
+        url: siteConfig.url,
+      },
+      ...extra,
+    },
+    breadcrumbJsonLd(crumbs),
+  ];
+}
+
 /** JSON-LD CollectionPage + ItemList + BreadcrumbList untuk halaman arsip. */
 export function collectionPageJsonLd({
   name,

@@ -9,8 +9,10 @@ WordPress tetap menjadi sumber konten (di `WORDPRESS_API_URL`), sementara situs 
 - **Cache Components**: `'use cache'` + `cacheLife()` + `cacheTag()` untuk beranda, daftar berita, detail berita, halaman statis, kategori/tagar, komentar, dan sitemap.
 - **On-demand revalidation** lewat webhook WordPress → `POST /api/revalidate` (dilindungi secret, pakai `revalidateTag(tag, { expire: 0 })`).
 - **Draft Mode preview**: tombol *Preview* di WordPress diarahkan ke `/api/draft?secret=...&id=...&type=post`, banner indikator + tombol keluar.
-- **Landing compro lembaga** `/`: hero, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
-- **Halaman**: `/profil` (route khusus: profil dari WP page + visi/misi/nilai/legalitas + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola), `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + tagar + tombol berbagi + komentar + JSON-LD), `/[slug]` (halaman statis WordPress), `/kontak` (halaman WP slug `kontak` + peta lokasi sekretariat).
+- **Landing compro lembaga** `/`: hero, strip identitas/legalitas, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, ringkasan keterbukaan informasi publik, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
+- **Halaman profil & tata kelola**: `/profil` (profil dari WP page + visi/misi/nilai/legalitas + data identitas resmi + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola), `/program` (Program & Layanan: cara kerja + 4 fokus program), `/informasi-publik` (Pusat Informasi Publik: identitas/legalitas, daftar dokumen publik + status, prosedur permohonan informasi), `/informasi-publik/laporan` (Laporan & Transparansi: prinsip, area pertanggungjawaban, status laporan), `/faq` (pertanyaan umum dengan accordion + FAQPage JSON-LD), `/pengaduan` (kanal pengaduan & aspirasi + alur penanganan), `/kontak` (route khusus: kartu kontak email/WA/sekretariat, keperluan, peta lokasi).
+- **Portal berita**: `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + tagar + tombol berbagi + komentar + JSON-LD), `/[slug]` (halaman statis WordPress lainnya).
+- **Informasi publik di WordPress**: 3 pengumuman (post) ditambahkan via REST API untuk menautkan pusat informasi publik, kanal pengaduan, dan halaman program.
 - **Dokumentasi**: CPT `dokumentasi` + taksonomi `kategori_dokumentasi` (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Halaman `/dokumentasi`, `/dokumentasi/page/[page]` (paginasi path-based, ISR), `/dokumentasi/[slug]`.
 - **Galeri**: `/galeri` + `/galeri/page/[page]` (ISR) dari Media Library WordPress (`parent=0`) dengan lightbox (client component, keyboard prev/next/Escape).
 - **SEO**: `generateMetadata()` per route (canonical, Open Graph, Twitter Card, keywords dari tagar), `sitemap.ts` (termasuk kategori, tagar, berita, dokumentasi, halaman), `robots.ts`, JSON-LD (Organization lengkap dengan logo/alamat/geo, WebSite, AboutPage, NewsArticle dengan keywords/wordCount/publisher logo, CollectionPage + ItemList, BreadcrumbList, WebPage), gambar Open Graph bawaan `public/og-default.jpg` (1200×630).
@@ -32,8 +34,14 @@ app/
   (public)/
     layout.tsx                    # Header/footer + PreviewBanner (Suspense)
     page.tsx                      # Landing compro (+ _components/)
-    profil/page.tsx               # Profil (+ _components/)
+    profil/page.tsx               # Profil + identitas resmi (+ _components/)
     struktur-kepengurusan/page.tsx # Struktur Kepengurusan (+ _components/org-chart.tsx)
+    program/page.tsx              # Program & Layanan
+    informasi-publik/page.tsx     # Pusat Informasi Publik + daftar dokumen
+    informasi-publik/laporan/page.tsx # Laporan & Transparansi
+    faq/page.tsx                  # Pertanyaan Umum (FAQPage JSON-LD)
+    pengaduan/page.tsx            # Pengaduan & Aspirasi
+    kontak/page.tsx               # Kontak (route khusus + peta lokasi)
     berita/page.tsx               # Portal berita: spotlight + headline + arsip (+ _components/)
     berita/kategori/page.tsx      # Jelajah kategori + tagar
     berita/kategori/[slug]/       # Arsip kategori (+ page/[page])
@@ -57,6 +65,7 @@ components/                       # UI bersama: header/footer, post-card, dokume
   motion/                         # reveal.tsx, hover-lift.tsx, scroll-progress.tsx (client, framer-motion)
   ads/ad-banner.tsx               # Slot iklan AdSense (client, push di browser)
   legal-document.tsx              # Template halaman Kebijakan Privasi & Disclaimer
+  section-heading.tsx | public-page-hero.tsx # Komponen bersama halaman informasi publik
 app/favicon.ico                   # favicon (dari temp/favicon)
 app/icon.png                      # ikon 512×512
 app/apple-icon.png                # apple-touch-icon 180×180
@@ -68,7 +77,7 @@ public/ads.txt                    # ads.txt Google AdSense (ganti pub-XXXXXXXXXX
 public/images/                    # foto kegiatan untuk dekorasi hero & profil
 .github/workflows/deploy.yml      # Build standalone + deploy FTP ke cPanel
 lib/
-  site.ts | content.ts | format.ts | json-ld.ts | secrets.ts | ads.ts
+  site.ts | content.ts | public-info.ts | format.ts | json-ld.ts | secrets.ts | ads.ts
   wp/
     client.ts | types.ts | mappers.ts | html.ts | seo.ts | sanitize.ts | preview.ts
     queries/posts.ts | pages.ts | dokumentasi.ts | gallery.ts | categories.ts | tags.ts | comments.ts | entries.ts
@@ -217,7 +226,7 @@ Catatan: draft tanpa slug (baru berupa auto-draft) belum bisa dipratinjau lewat 
 
 ## Deploy otomatis ke cPanel via GitHub Actions (FTP)
 
-Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau manual (`workflow_dispatch`): install → `BUILD_STANDALONE=1 pnpm build` (output standalone) → typecheck & lint → menyusun `deploy/` (`server.js` + `node_modules` minimal + `.next/static` + `public` + `.env.production` dari Secrets + `tmp/restart.txt`) → **memadatkan `deploy/` menjadi satu `build.zip`** → upload `build.zip` via FTP (lftp) → memanggil endpoint PHP `deploy-unzip.php` (POST + header token) yang mengekstrak zip, menghapus `build.zip`, lalu restart cPanel Node.js App lewat `tmp/restart.txt`.
+Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau manual (`workflow_dispatch`): install → `BUILD_STANDALONE=1 pnpm build` (output standalone) → typecheck & lint → menyusun `deploy/` (`server.js` + `node_modules` minimal + `.next/static` + `public` + `.env.production` dari Secrets + `tmp/restart.txt`) → **memadatkan `deploy/` menjadi satu `build.zip`** → upload `build.zip` via FTP (lftp) → memanggil endpoint PHP `deploy-unzip.php` (POST + header token) yang **menghapus seluruh isi lama Application root (selain `tmp/` & `build.zip`)**, mengekstrak zip baru, menghapus `build.zip`, lalu restart cPanel Node.js App lewat `tmp/restart.txt`. Jadi source/folder lama yang sudah tidak ada di build baru ikut terhapus (clean replace, bukan sekadar menimpa).
 
 Cara ini hanya mengirim **1 file** lewat FTP (bukan ratusan/ribuan file `node_modules`), jadi jauh lebih cepat di koneksi FTP cPanel.
 
@@ -254,7 +263,7 @@ Workflow menangani tiga jebakan umum deploy Next standalone di cPanel:
 1. Buat token acak: `openssl rand -hex 32` → simpan sebagai GitHub Secret `DEPLOY_TOKEN`.
 2. Edit `wordpress/deploy-unzip.php`: ganti `DEPLOY_TOKEN` dengan token tadi dan `TARGET_DIR` dengan path absolut Application root Next.js (mis. `/home/USER/nextapp` — lihat path di cPanel File Manager). **Jangan commit token asli ke git** — setelah upload ke server, biarkan versi repo tetap placeholder (atau edit langsung file di server via cPanel File Manager).
 3. Upload file tersebut lewat cPanel File Manager ke docroot subdomain PHP (mis. docroot `cms.innhofarm.org`) dengan nama `deploy-unzip.php`, sehingga URL-nya `https://cms.innhofarm.org/deploy-unzip.php`. Simpan URL itu sebagai GitHub Secret `DEPLOY_URL`. (Butuh PHP ≥ 7.4 dengan ekstensi `ZipArchive`, standar di cPanel.)
-4. Endpoint hanya menerima `POST` + header `X-Deploy-Token` (token tidak lewat query string agar tidak tercatat di log), memvalidasi entri zip (menolak path traversal), membersihkan `.next/static` & `.next/server` lama, mengekstrak ke `TARGET_DIR`, menghapus `build.zip`, lalu menyentuh `tmp/restart.txt` untuk restart Passenger.
+4. Endpoint hanya menerima `POST` + header `X-Deploy-Token` (token tidak lewat query string agar tidak tercatat di log), memvalidasi entri zip (menolak path traversal) dan memastikan file inti ada (`server.js`, `package.json`, `node_modules/next/package.json`, `node_modules/react/package.json`) sebelum menghapus apa pun. Setelah valid, seluruh isi `TARGET_DIR` lama dihapus kecuali `tmp/` dan `build.zip`, zip diekstrak, `build.zip` dihapus, lalu `tmp/restart.txt` diperbarui untuk restart Passenger.
 5. Cek cepat: buka URL endpoint di browser (GET) → harus membalas `405 Metode harus POST.`; artinya script aktif dan tidak bisa dipicu lewat URL biasa. Untuk keamanan ekstra, rename file setelah tidak dipakai.
 
 **Persiapan awal (sekali saja, sebelum deploy pertama):**

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
 import { aboutContent, managementPrinciples } from "@/lib/content";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { OrgChart } from "./_components/org-chart";
 
@@ -17,18 +17,16 @@ export const metadata: Metadata = {
 };
 
 export default function StrukturKepengurusanPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
+  const jsonLd = webPageJsonLd({
     name: `Struktur Kepengurusan — ${siteConfig.name}`,
     description: DESCRIPTION,
-    url: `${siteConfig.url}/struktur-kepengurusan`,
-    isPartOf: {
-      "@type": "WebSite",
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
-  };
+    path: "/struktur-kepengurusan",
+    crumbs: [
+      { name: "Beranda", path: "/" },
+      { name: "Profil", path: "/profil" },
+      { name: "Struktur Kepengurusan", path: "/struktur-kepengurusan" },
+    ],
+  });
 
   return (
     <>

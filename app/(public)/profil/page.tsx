@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { LocationMap } from "@/components/location-map";
 import { Reveal } from "@/components/motion/reveal";
 import { PillarCards } from "@/components/pillar-cards";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { SectionHeading } from "@/components/section-heading";
+import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
+import { organizationIdentity } from "@/lib/public-info";
 import { siteConfig } from "@/lib/site";
 import { getAboutPage } from "@/lib/wp";
 import { AboutHero } from "./_components/about-hero";
@@ -18,23 +21,23 @@ export const metadata: Metadata = {
 export default async function TentangKamiPage() {
   const page = await getAboutPage();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
+  const jsonLd = webPageJsonLd({
+    type: "AboutPage",
     name: `Profil — ${siteConfig.name}`,
     description: page?.excerpt || siteConfig.description,
-    url: `${siteConfig.url}/profil`,
-    about: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
+    path: "/profil",
+    crumbs: [
+      { name: "Beranda", path: "/" },
+      { name: "Profil", path: "/profil" },
+    ],
+    extra: {
+      about: {
+        "@type": "Organization",
+        name: siteConfig.name,
+        url: siteConfig.url,
+      },
     },
-    isPartOf: {
-      "@type": "WebSite",
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
-  };
+  });
 
   return (
     <>
@@ -45,6 +48,50 @@ export default async function TentangKamiPage() {
 
       <AboutHero page={page} />
       <AboutProfile page={page} />
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+        <SectionHeading
+          eyebrow="Identitas Lembaga"
+          title="Data resmi singkat"
+          description="Informasi dasar mengenai nama, legalitas, kedudukan, dan kontak resmi yayasan."
+          action={
+            <Link
+              href="/informasi-publik"
+              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+            >
+              Informasi publik lengkap →
+            </Link>
+          }
+        />
+
+        <dl className="mt-8 grid gap-px overflow-hidden rounded-sm border border-stone-200 bg-stone-200 sm:grid-cols-2 lg:grid-cols-3">
+          {organizationIdentity.map((item) => (
+            <div key={item.label} className="bg-white p-5">
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+                {item.label}
+              </dt>
+              <dd className="mt-1.5 break-words text-sm font-medium leading-6 text-stone-900">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-emerald-700">
+          <Link href="/program" className="hover:text-emerald-900">
+            Program &amp; layanan →
+          </Link>
+          <Link
+            href="/informasi-publik/laporan"
+            className="hover:text-emerald-900"
+          >
+            Laporan &amp; transparansi →
+          </Link>
+          <Link href="/faq" className="hover:text-emerald-900">
+            Pertanyaan umum →
+          </Link>
+        </div>
+      </section>
 
       <section className="border-y border-stone-200 bg-white">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">

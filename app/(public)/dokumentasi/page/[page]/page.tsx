@@ -37,15 +37,20 @@ export default async function DokumentasiPagedPage(
   if (page > totalPages) notFound();
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <>
       <PageHeader
+        breadcrumbs={[
+          { label: "Beranda", href: "/" },
+          { label: "Dokumentasi", href: "/dokumentasi" },
+          { label: `Halaman ${page}` },
+        ]}
         eyebrow="Dokumentasi"
         title={`Catatan & dokumentasi kegiatan — Halaman ${page}`}
         description="Kumpulan dokumentasi kegiatan, program, dan momen penting Yayasan Mitra Innhofarm Nusantara."
       />
-      <div className="mt-8">
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <DokumentasiList page={page} />
       </div>
-    </div>
+    </>
   );
 }

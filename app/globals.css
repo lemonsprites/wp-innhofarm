@@ -10,6 +10,26 @@
   color-scheme: light;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::selection {
+  background-color: #a7f3d0;
+  color: #064e3b;
+}
+
+:focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
 /* Konten hasil render WordPress (blok Gutenberg / klasik) */
 .wp-content {
   overflow-wrap: anywhere;
@@ -19,13 +39,31 @@
 .wp-content video {
   max-width: 100%;
   height: auto;
+  border-radius: 0.125rem;
 }
 
 .wp-content iframe {
   aspect-ratio: 16 / 9;
   width: 100%;
   height: auto;
-  border-radius: 1rem;
+  border-radius: 0.125rem;
+}
+
+.wp-content a {
+  text-underline-offset: 2px;
+}
+
+.wp-content blockquote {
+  border-left: 3px solid #059669;
+  padding-left: 1rem;
+  font-style: normal;
+  color: #44403c;
+}
+
+.wp-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .wp-content figure {
