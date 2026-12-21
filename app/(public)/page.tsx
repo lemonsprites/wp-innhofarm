@@ -9,12 +9,12 @@ import { HomeAbout } from "./_components/home-about";
 import { HomeAgenda } from "./_components/home-agenda";
 import { HomeCta } from "./_components/home-cta";
 import { HomeKontribusi } from "./_components/home-kontribusi";
-import { HomeDokumentasi } from "./_components/home-dokumentasi";
 import { HomeGallery } from "./_components/home-gallery";
 import { HomeHero } from "./_components/home-hero";
 import { HomeLatestPosts } from "./_components/home-latest-posts";
 import { HomePrograms } from "./_components/home-programs";
 import { HomePublicInfo } from "./_components/home-public-info";
+import { HomeVideo } from "./_components/home-video";
 
 const HOME_TITLE = siteConfig.seoTitle;
 const HOME_IMAGE_URL = new URL(siteConfig.ogImage.path, siteConfig.url).toString();
@@ -155,16 +155,17 @@ export default function HomePage() {
 
       <AdBanner
         slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERANDA}
-        className="mx-auto w-full max-w-6xl px-4 pt-12 sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-6xl px-4 pt-8 sm:px-6 lg:px-8"
         minHeightClass="min-h-[120px]"
       />
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+      <section className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <SectionHeading
+          compact
           align="center"
           eyebrow="Berita Terbaru"
           title="Kabar & gagasan dari lapangan"
-          description="Catatan kegiatan, program, dan kabar terbaru dari Yayasan Mitra Innhofarm Nusantara."
+          description="Catatan kegiatan, program, dan kabar terbaru yayasan."
           action={
             <Link
               href="/berita"
@@ -175,12 +176,12 @@ export default function HomePage() {
           }
         />
 
-        <div className="mt-8">
+        <div className="mt-6">
           <HomeLatestPosts />
         </div>
       </section>
 
-      <HomeDokumentasi />
+      <HomeVideo />
       <HomeGallery />
       <HomeCta />
     </>

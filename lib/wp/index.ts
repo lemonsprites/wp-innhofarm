@@ -23,6 +23,15 @@ export {
   type GetAgendaOptions,
 } from "./queries/agenda";
 export {
+  VIDEO_PER_PAGE,
+  getAllVideos,
+  getVideoBySlug,
+  getVideoEntries,
+  getVideoList,
+  getVideoTotalPages,
+  type GetVideoOptions,
+} from "./queries/video";
+export {
   DOKUMENTASI_PER_PAGE,
   getDokumentasiBySlug,
   getDokumentasiEntries,

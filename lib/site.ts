@@ -29,11 +29,34 @@ export const siteConfig = {
     { href: "/", label: "Beranda" },
     { href: "/profil", label: "Profil" },
     { href: "/program", label: "Program" },
-    { href: "/agenda", label: "Agenda" },
     { href: "/kontribusi", label: "Kontribusi", badge: "Segera" },
     { href: "/berita", label: "Berita" },
-    { href: "/dokumentasi", label: "Dokumentasi" },
-    { href: "/galeri", label: "Galeri" },
+    {
+      href: "/dokumentasi",
+      label: "Dokumentasi",
+      children: [
+        {
+          href: "/dokumentasi",
+          label: "Dokumentasi Kegiatan",
+          description: "Catatan & liputan kegiatan",
+        },
+        {
+          href: "/galeri",
+          label: "Galeri Foto",
+          description: "Kumpulan foto kegiatan",
+        },
+        {
+          href: "/video",
+          label: "Video & Reels",
+          description: "Reels & story kegiatan",
+        },
+        {
+          href: "/agenda",
+          label: "Agenda Kegiatan",
+          description: "Jadwal kegiatan mendatang",
+        },
+      ],
+    },
     { href: "/kontak", label: "Kontak" },
   ],
   /** Navigasi sekunder (footer & menu seluler): halaman tata kelola & layanan. */
@@ -50,6 +73,7 @@ export const siteConfig = {
     { href: "/profil", label: "Profil Lembaga" },
     { href: "/program", label: "Program & Layanan" },
     { href: "/agenda", label: "Agenda Kegiatan" },
+    { href: "/video", label: "Video Kegiatan" },
     { href: "/kontribusi", label: "Fitur Kontribusi" },
     { href: "/berita", label: "Berita" },
     { href: "/dokumentasi", label: "Dokumentasi" },

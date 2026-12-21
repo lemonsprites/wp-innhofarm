@@ -7,6 +7,7 @@ import type {
   WpDokumentasi,
   WpPage,
   WpPost,
+  WpVideo,
 } from "./types";
 
 /** Resolve URL/path apa pun ke origin situs Next.js (bukan domain WordPress). */
@@ -139,6 +140,48 @@ export function buildAgendaMetadata(item: WpAgenda): Metadata {
     item.seo?.description ||
       item.excerpt ||
       `Agenda ${item.title} — ${siteConfig.name}.`,
+  );
+  const canonical = toPublicUrl(item.seo?.canonical ?? "", item.link);
+  const imageUrl = item.seo?.image ?? item.image?.url;
+  const imageAlt = item.image?.alt ?? item.title;
+
+  return {
+    title: titleField,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url: canonical,
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      publishedTime: item.seo?.publishedTime ?? item.date,
+      modifiedTime: item.seo?.modifiedTime ?? item.modified,
+      images: buildOpenGraphImages(
+        imageUrl,
+        imageAlt,
+        item.image?.width,
+        item.image?.height,
+      ),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: buildTwitterImages(imageUrl, imageAlt),
+    },
+    robots: item.seo?.noindex ? { index: false, follow: false } : undefined,
+  };
+}
+
+export function buildVideoMetadata(item: WpVideo): Metadata {
+  const title = item.seo?.title ?? item.title;
+  const titleField = item.seo?.title ? { absolute: item.seo.title } : item.title;
+  const description = truncate(
+    item.seo?.description ||
+      item.excerpt ||
+      `Video ${item.title} — ${siteConfig.name}.`,
   );
   const canonical = toPublicUrl(item.seo?.canonical ?? "", item.link);
   const imageUrl = item.seo?.image ?? item.image?.url;

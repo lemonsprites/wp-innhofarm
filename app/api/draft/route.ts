@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const secret = searchParams.get("secret");
   const slugParam = searchParams.get("slug")?.trim() || undefined;
-  // "post" | "page" | "dokumentasi" | "agenda" (dinormalisasi di resolvePreviewTarget).
+  // "post" | "page" | "dokumentasi" | "agenda" | "video" (dinormalisasi di resolvePreviewTarget).
   const type = searchParams.get("type");
   const rawId = Number.parseInt(searchParams.get("id") ?? "", 10);
   const id = Number.isFinite(rawId) && rawId > 0 ? rawId : undefined;
@@ -56,6 +56,8 @@ export async function GET(request: Request) {
     destination = `/dokumentasi/${encodeURIComponent(target.slug)}`;
   } else if (target.type === "agenda") {
     destination = `/agenda/${encodeURIComponent(target.slug)}`;
+  } else if (target.type === "video") {
+    destination = `/video/${encodeURIComponent(target.slug)}`;
   } else {
     destination = `/berita/${encodeURIComponent(target.slug)}`;
   }

@@ -17,12 +17,14 @@ const ENDPOINTS: Record<WpPreviewTarget["type"], string> = {
   page: "wp/v2/pages",
   dokumentasi: "wp/v2/dokumentasi",
   agenda: "wp/v2/agenda",
+  video: "wp/v2/video",
 };
 
 function normalizeType(value: string | null | undefined): WpPreviewTarget["type"] {
   if (value === "page") return "page";
   if (value === "dokumentasi") return "dokumentasi";
   if (value === "agenda") return "agenda";
+  if (value === "video") return "video";
   return "post";
 }
 

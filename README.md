@@ -10,13 +10,14 @@ WordPress tetap menjadi sumber konten (di `WORDPRESS_API_URL`), sementara situs 
 - **On-demand revalidation** lewat webhook WordPress → `POST /api/revalidate` (dilindungi secret, pakai `revalidateTag(tag, { expire: 0 })`).
 - **Draft Mode preview**: tombol *Preview* di WordPress diarahkan ke `/api/draft?secret=...&id=...&type=post`, banner indikator + tombol keluar.
 - **Tampilan adaptasi template nature (Environs)**: palet **primary hijau logo `#1E7042`** (kontras 6.08:1 di atas putih), secondary cream `#F3E0C6`, aksen gold `#F8B864` (hanya badge/dekorasi atau teks gelap, kontras 9.12:1), footer/section gelap `#143F2A`/`#0B281B`; font heading **Jost** + body **Roboto**; topbar email/telepon, hero foto full-width, card bergaris aksen gold, tombol CTA gold di atas gelap. Warna di-override via `@theme` di `app/globals.css` sehingga seluruh komponen lama ikut konsisten.
-- **Landing compro lembaga** `/`: hero foto full-width + overlay hijau, strip identitas/legalitas, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, ringkasan keterbukaan informasi publik, **section Fitur Kontribusi placeholder (Segera Hadir)**, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
+- **Landing compact lembaga** `/` (versi ringkas/compact): hero foto full-width + overlay hijau, strip identitas/legalitas, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan) — hero & profil dipertahankan; setelahnya section dibuat ringkas: fokus program (4 kartu ringkas), agenda mendatang (maks. 2 baris), akses informasi publik (4 tautan tanpa deskripsi), strip Fitur Kontribusi (tanpa kartu preview), berita terbaru (3 kartu), strip Reels/Video vertikal (3 thumbnail), galeri 6 foto, dan CTA compact. Section dokumentasi terpisah dihapus dari beranda (tautan Dokumentasi tetap ada di heading Galeri & dropdown nav).
 - **Fitur Kontribusi placeholder**: `/kontribusi` (fitur kontribusi bertanda **Segera Hadir / Sedang dikembangkan** — belum menerima kontribusi/donasi/pembayaran; berisi status kesiapan, 3 pratinjau program, alur kerja, dan progress bar placeholder tanpa angka fiktif), ditambah section di beranda, badge **Segera** di navigasi, tautan footer, dan entri sitemap. URL lama `/crowdfunding` di-redirect permanen (308) ke `/kontribusi`.
 - **Halaman profil & tata kelola**: `/profil` (profil dari WP page + visi/misi/nilai/legalitas + data identitas resmi + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola), `/program` (Program & Layanan: cara kerja + 4 fokus program), `/informasi-publik` (Pusat Informasi Publik: identitas/legalitas, daftar dokumen publik + status, prosedur permohonan informasi), `/informasi-publik/laporan` (Laporan & Transparansi: prinsip, area pertanggungjawaban, status laporan), `/faq` (pertanyaan umum dengan accordion + FAQPage JSON-LD), `/pengaduan` (kanal pengaduan & aspirasi + alur penanganan), `/kontak` (route khusus: kartu kontak email/WA/sekretariat, keperluan, peta lokasi).
 - **Portal berita**: `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + **byline penulis** + **kotak profil penulis** + tagar + tombol berbagi + **berita terkait** berbobot kategori/tagar + komentar + JSON-LD Person), `/[slug]` (halaman statis WordPress lainnya).
 - **Profil penulis**: `/penulis` (daftar tim penulis) dan `/penulis/[slug]` (+ `/penulis/[slug]/page/[page]`) menampilkan avatar, bio (Biographical Info WordPress), jumlah berita, serta seluruh berita penulis. Byline di artikel dan kartu berita menaut ke halaman profil penulis. Data penulis diambil dari user WordPress role Administrator/Editor/Author memakai Application Password server-side; endpoint `wp/v2/users` tetap diblokir untuk pengunjung anonim.
 - **Informasi publik di WordPress**: 3 pengumuman (post) ditambahkan via REST API untuk menautkan pusat informasi publik, kanal pengaduan, dan halaman program.
 - **Agenda**: CPT `agenda` yang dikelola dari **WP Admin → Agenda** (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Field: judul, konten Gutenberg, excerpt, featured image, **Tanggal mulai**, **Tanggal selesai** (opsional), **Waktu**, **Lokasi**, **Alamat**, **Mode** (Offline/Online/Hibrida), dan **Tautan pendaftaran/informasi**. Halaman `/agenda` menampilkan agenda mendatang (terdekat lebih dulu) + arsip agenda selesai; detail di `/agenda/[slug]` dengan JSON-LD `Event`; agenda mendatang (maks. 3) otomatis tampil di section beranda.
+- **Video (Reels & Story Kegiatan)**: CPT `video` yang dikelola dari **WP Admin → Video**. Field: judul, konten, excerpt (caption), featured image (cover), **URL Video** (tempel tautan YouTube/YouTube Shorts atau pilih file MP4/WebM dari Media Library), **Durasi** (`00:45`), dan **Format** (Vertikal 9:16 / Lanskap 16:9). Halaman `/video` **langsung menampilkan Mode Reels TikTok-style dengan urutan video diacak ulang setiap kali diakses** (render dinamis per request via `connection()`, data video tetap dari cache): feed vertikal full-screen `scroll-snap` satu video per layar, autoplay muted untuk video aktif, kontrol play/pause & mute, dukungan file MP4/WebM maupun YouTube/Shorts via IFrame API, dan scroll tanpa batas dengan menambah siklus video saat mendekati akhir feed. Grid semua video tersedia di `/video/galeri` (+ `/video/galeri/page/[page]`), detail di `/video/[slug]` dengan JSON-LD `VideoObject`, section Reels & Story terbaru di beranda (maks. 3), dan URL lama `/video/reels` serta `/reels` di-redirect 308 ke `/video`.
 - **Galeri**: `/galeri` + `/galeri/page/[page]` (ISR) dari Media Library WordPress (`parent=0`) dengan lightbox (client component, keyboard prev/next/Escape).
 - **SEO**: `generateMetadata()` per route (canonical, Open Graph, Twitter Card, keywords dari tagar), `sitemap.ts` (termasuk kategori, tagar, berita, dokumentasi, halaman), `robots.ts`, JSON-LD (Organization lengkap dengan logo/alamat/geo, WebSite, AboutPage, NewsArticle dengan keywords/wordCount/publisher logo, CollectionPage + ItemList, BreadcrumbList, WebPage), gambar Open Graph bawaan `public/og-innhofarm.jpg` (1200×630, baseline JPEG dengan logo + foto kegiatan) yang otomatis dipakai semua halaman (fallback untuk berita/dokumentasi tanpa gambar).
 - **Berbagi berita**: tombol WhatsApp, Facebook, X, Telegram, LinkedIn, dan salin tautan (`components/share-buttons.tsx`) di halaman detail berita.
@@ -47,6 +48,9 @@ app/
     pengaduan/page.tsx            # Pengaduan & Aspirasi
     kontak/page.tsx               # Kontak (route khusus + peta lokasi)
     agenda/page.tsx               # Agenda: mendatang + arsip (+ [slug]/_components/agenda-article.tsx)
+    video/page.tsx                # Mode Reels default: feed vertikal acak per akses + scroll tanpa batas
+    video/galeri/page.tsx         # Galeri Video: grid + paginasi (legacy /video/reels redirect ke /video)
+    video/[slug]/page.tsx         # Detail video + JSON-LD VideoObject (+ _components/video-article.tsx)
     berita/page.tsx               # Portal berita: spotlight + headline + arsip (+ _components/)
     berita/kategori/page.tsx      # Jelajah kategori + tagar
     berita/kategori/[slug]/       # Arsip kategori (+ page/[page])
@@ -66,9 +70,10 @@ app/
     comments/route.ts             # Proxy kirim komentar ke WordPress (status hold)
   sitemap.ts | robots.ts | manifest.ts | not-found.tsx | layout.tsx | globals.css
 components/                       # UI bersama: header/footer, post-card, dokumentasi-card, dokumentasi-grid,
-                                  # gallery-grid (lightbox), pagination (query/path), pillar-cards, cta-banner,
-                                  # location-map (peta Google Maps), breadcrumbs, share-buttons, page-header,
-                                  # wp-content, preview-banner, skeletons, empty-state
+                                  # author-card, author-avatar, social-links, agenda-card, video-card, video-frame,
+                                  # reels-feed, gallery-grid (lightbox), pagination (query/path), pillar-cards,
+                                  # cta-banner, location-map (peta Google Maps), breadcrumbs, share-buttons,
+                                  # page-header, wp-content, preview-banner, skeletons, empty-state
   motion/                         # reveal.tsx, hover-lift.tsx, scroll-progress.tsx (client, framer-motion)
   ads/ad-banner.tsx               # Slot iklan AdSense (client, push di browser)
   legal-document.tsx              # Template halaman Kebijakan Privasi & Disclaimer
@@ -82,13 +87,20 @@ public/logo-innhofarm.png         # logo lengkap (footer)
 public/og-innhofarm.jpg           # gambar Open Graph / Twitter bawaan (1200×630, baseline JPEG)
 public/ads.txt                    # ads.txt Google AdSense (ganti pub-XXXXXXXXXXXXXXXX)
 public/images/                    # foto kegiatan untuk dekorasi hero & profil
-.github/workflows/deploy.yml      # Build standalone + deploy FTP ke cPanel
+.CONTRIBUTING.md                   # Panduan kontribusi, branch, commit, PR, dan deploy
+.github/
+  workflows/deploy.yml            # Build standalone + deploy FTP ke cPanel (push main)
+  workflows/ci.yml                # Lint + typecheck pada pull request
+  PULL_REQUEST_TEMPLATE.md
+  ISSUE_TEMPLATE/                 # Template laporan bug & permintaan fitur
 lib/
   site.ts | content.ts | public-info.ts | format.ts | json-ld.ts | secrets.ts | ads.ts
+  authors.ts | agenda.ts | video.ts
   wp/
     client.ts | types.ts | mappers.ts | html.ts | seo.ts | sanitize.ts | preview.ts
-    queries/posts.ts | pages.ts | dokumentasi.ts | gallery.ts | categories.ts | tags.ts | comments.ts | entries.ts
-wordpress/mu-plugins/innhofarm-headless.php
+    queries/posts.ts | pages.ts | dokumentasi.ts | gallery.ts | categories.ts | tags.ts |
+    comments.ts | authors.ts | agenda.ts | video.ts | entries.ts
+wordpress/mu-plugins/innhofarm-headless.php  # CPT dokumentasi/agenda/video + webhook + preview
 wordpress/deploy-unzip.php        # Endpoint PHP ekstrak build.zip (upload sekali ke cms docroot)
 assets/logo-innho.png             # logo sumber
 temp/                             # bahan mentah foto/video (di-.gitignore)
@@ -110,8 +122,8 @@ temp/                             # bahan mentah foto/video (di-.gitignore)
    | `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA` / `_BERITA` / `_ARTIKEL` / `_ARSIP` | Slot ID unit iklan (angka). Kosong = slot tidak dirender |
 
 2. **WordPress**:
-   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, CPT `agenda` beserta meta box **Detail Agenda**, webhook attachment, term `post_tag` dengan slug, webhook komentar, dan webhook perubahan profil penulis).
-   - Setelah menimpa mu-plugin, buka **Settings → Permalinks → Save** sekali agar rewrite CPT aktif. Di WP Admin akan muncul menu **Dokumentasi** dan **Agenda**.
+   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, CPT `agenda` beserta meta box **Detail Agenda**, CPT `video` beserta meta box **Detail Video** + pemilih Media Library, webhook attachment, term `post_tag` dengan slug, webhook komentar, dan webhook perubahan profil penulis).
+   - Setelah menimpa mu-plugin, buka **Settings → Permalinks → Save** sekali agar rewrite CPT aktif. Di WP Admin akan muncul menu **Dokumentasi**, **Agenda**, dan **Video**.
    - Tambahkan konstanta di `wp-config.php`:
 
      ```php
@@ -137,6 +149,8 @@ temp/                             # bahan mentah foto/video (di-.gitignore)
    pnpm dev
    ```
 
+   Sebelum membuka PR, jalankan `pnpm verify` (lint + typegen + typecheck) dan `pnpm build` bila mengubah route/data. Detail alur kontribusi ada di [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+
 ### Domain produksi
 
 - **Situs publik (Next.js)**: `https://innhofarm.org`
@@ -159,6 +173,7 @@ Panduan konten WordPress (Gutenberg, tanpa Elementor)
 - **Halaman statis** → menu **Pages**: slug menentukan URL `/{slug}` (mis. `kontak` untuk `/kontak`).
 - **Dokumentasi** → menu **Dokumentasi** (CPT dari mu-plugin): judul, konten Gutenberg, excerpt, **Featured image**, **Kategori Dokumentasi**. Tampil di `/dokumentasi` dan `/dokumentasi/{slug}`.
 - **Agenda** → menu **Agenda** di WP Admin (CPT dari mu-plugin): judul, konten Gutenberg, excerpt, **Featured image**, lalu isi meta box **Detail Agenda** — Tanggal mulai (wajib), Tanggal selesai (opsional), Waktu, Lokasi, Alamat/keterangan lokasi, Mode kegiatan, dan Tautan pendaftaran/informasi. Agenda mendatang tampil di `/agenda` dan section beranda; detail di `/agenda/{slug}`. Agenda selesai otomatis masuk arsip **Agenda sebelumnya**.
+- **Video (Reels/Story)** → menu **Video** di WP Admin (CPT dari mu-plugin): judul, konten Gutenberg, excerpt (caption), **Featured image** (cover), lalu isi meta box **Detail Video** — URL Video (tempel tautan YouTube/Shorts atau klik **Pilih dari Media Library** untuk file MP4/WebM), Durasi opsional (`00:45`), dan Format (Vertikal/Reels 9:16 atau Lanskap 16:9). Tampil di `/video` dan section beranda; detail di `/video/{slug}`.
 - **Galeri** → **Media Library**: unggah foto langsung di Media Library (jangan disisipkan ke post/page/dokumentasi; galeri mengambil attachment dengan `parent=0`). Isi **Alt Text** & **Caption**; urut otomatis terbaru. Tampil di `/galeri`.
 - **Profil** → buat Page slug `profil` (fallback: `tentang-kami` / `about`) untuk konten profil lengkap di `/profil`. Visi, misi, nilai (Lestari/Mandiri/Berkelanjutan), dan legalitas dikelola di `lib/content.ts`.
 - **Struktur Kepengurusan** → halaman `/struktur-kepengurusan` (nav "Struktur"). Susunan peran (Dewan Pembina, Dewan Pengawas, Ketua/Sekretaris/Bendahara, Bidang) dan prinsip tata kelola dikelola di `lib/content.ts` (`managementStructure`, `managementPrinciples`); isi properti `name` pada tiap peran bila nama pengurus ingin ditampilkan.
@@ -198,12 +213,13 @@ Dengan `cacheComponents: true`, caching bersifat opt-in:
   - tag `pages`, `page-{slug}` → halaman statis & profil;
   - tag `dokumentasi`, `dokumentasi-{slug}` → daftar & detail dokumentasi;
   - tag `agenda`, `agenda-{slug}` → daftar, beranda, detail, & sitemap agenda;
+  - tag `video`, `video-{slug}` → daftar, beranda, detail, & sitemap video;
   - tag `galeri` → galeri foto (media library);
   - tag `categories`, `category-{slug}` → daftar & arsip kategori berita;
   - tag `tags`, `tag-{slug}` → daftar & arsip tagar berita;
   - tag `authors`, `author-{slug}` → daftar & profil penulis;
   - tag `comments`, `comments-{postId}` → komentar berita (`cacheLife("minutes")`, revalidate 1 menit).
-- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, `kategori_dokumentasi` → tag `dokumentasi`, dan CPT `agenda` → tag `agenda` + `agenda-{slug}`), perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`), serta perubahan profil penulis (`profile_update`, `user_register` → tag `authors`, `author-{slug}`, `posts`).
+- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, `kategori_dokumentasi` → tag `dokumentasi`, dan CPT `agenda` → tag `agenda` + `agenda-{slug}`, CPT `video` → tag `video` + `video-{slug}`), perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`), serta perubahan profil penulis (`profile_update`, `user_register` → tag `authors`, `author-{slug}`, `posts`).
 - Route handler memanggil `revalidateTag(tag, { expire: 0 })` sehingga request berikutnya langsung mengambil data segar.
 - Detail berita/halaman/dokumentasi memakai `generateStaticParams` + `ensureStatic = "navigation" (pola ISR Cache Components): slug yang ada diprerender saat build, slug baru di-generate saat pertama diminta lalu disimpan; slug tidak dikenal langsung 404.
 - Paginasi `/dokumentasi/page/[page]` & `/galeri/page/[page]` memakai path static (tanpa `searchParams`) agar tetap ISR
@@ -211,9 +227,9 @@ Dengan `cacheComponents: true`, caching bersifat opt-in:
 - `draftMode()` dicek di dalam fungsi `'use cache'` — saat Draft Mode aktif, semua cache otomatis di-bypass.
 
 **Tes webhook manual:**
-|page|dokumentasi`.
-2. Route handler memverifikasi konten ke WordPress dengan Application Password (`context=edit`).
-3. Draft Mode diaktifkan, lalu redirect ke path dari data WordPress (`/berita/{slug}`, `/dokumentasi/{slug}`,
+
+```bash
+curl -X POST "https://innhofarm.org/api/revalidate" \
   -H "Content-Type: application/json" \
   -H "x-webhook-secret: $REVALIDATE_SECRET" \
   -d '{"action":"save","post_type":"post","slug":"hello-world"}'
@@ -222,9 +238,9 @@ Dengan `cacheComponents: true`, caching bersifat opt-in:
 ## Draft Mode / Preview
 
 1. Editor klik **Preview** di WordPress → `preview_post_link` filter mengarahkan ke:
-   `/api/draft?secret=<DRAFT_SECRET>&id=<post_id>&type=post`.
+   `/api/draft?secret=<DRAFT_SECRET>&id=<post_id>&type=post` (tipe lain: `dokumentasi`, `agenda`, `video`).
 2. Route handler memverifikasi konten ke WordPress dengan Application Password (`context=edit`).
-3. Draft Mode diaktifkan, lalu redirect ke path dari data WordPress (`/berita/{slug}` atau `/{slug}`).
+3. Draft Mode diaktifkan, lalu redirect ke path dari data WordPress (`/berita/{slug}`, `/dokumentasi/{slug}`, `/agenda/{slug}`, atau `/video/{slug}`).
 4. Banner kuning muncul di atas halaman + tombol **Keluar dari pratinjau**.
 
 Catatan: draft tanpa slug (baru berupa auto-draft) belum bisa dipratinjau lewat `id` sampai WordPress memberi slug — simpan draft terlebih dahulu.
@@ -297,8 +313,18 @@ Workflow menangani tiga jebakan umum deploy Next standalone di cPanel:
 
 Catatan keamanan: `.env.production` dan `server.js` berada di root aplikasi `nextapp` (di luar `public/`) sehingga tidak disajikan sebagai file statis — jangan memindahkannya ke `public/`.
 
+## Kontribusi
+
+Panduan lengkap ada di [`CONTRIBUTING.md`](./CONTRIBUTING.md). Ringkasnya:
+
+1. Buat branch dari `main` dengan prefix `feat/`, `fix/`, `docs/`, `refactor/`, atau `chore/`.
+2. Jalankan `pnpm verify` dan `pnpm build` bila mengubah route/data sebelum membuka PR.
+3. Gunakan Conventional Commits, lalu buka PR ke `main` memakai template `.github/PULL_REQUEST_TEMPLATE.md`.
+4. Jangan pernah commit `.env.local`, token deploy, atau kredensial WordPress. Jika token sempat bocor, rotasi segera.
+
 ## Catatan penting
 
+- **Resiliensi fetch WordPress**: `lib/wp/client.ts` melakukan retry otomatis (timeout 8 detik, hingga 3 percobaan, backoff eksponensial) untuk gangguan jaringan/5xx/429/408. Query dokumentasi mencoba ulang tanpa `_embed=1` dan menampilkan pesan ramah alih-alih error boundary bila WordPress tetap tidak dapat dihubungi; kegagalan sementara tidak di-cache agar pulih otomatis.
 - **AdSense**: jangan hardcode Publisher ID di kode — gunakan env `NEXT_PUBLIC_ADSENSE_*` (build-time) dan ganti `pub-XXXXXXXXXXXXXXXX` di `public/ads.txt`. Slot iklan tidak muncul sampai Publisher ID valid (format `ca-pub-` + 16 digit) dan slot berupa angka.
 - **Moderasi komentar**: semua komentar dari formulir situs disimpan ke WordPress dengan status `hold` (menunggu persetujuan admin di **WP Admin → Comments**). Bila ingin komentar langsung tampil tanpa moderasi, ubah `status: "hold"` menjadi `status: "approve"` di `app/api/comments/route.ts` (risiko spam, gunakan dengan hati-hati). Tanpa mu-plugin versi terbaru, komentar yang disetujui tetap muncul dalam ±1 menit; dengan webhook komentar dari mu-plugin, invalidasi langsung.
 - **SEO & metadata**: canonical, Open Graph (`/og-innhofarm.jpg` 1200×630 untuk halaman umum & fallback; featured image untuk berita/dokumentasi), `og:image:secure_url`, Twitter Card `summary_large_image`, `keywords` + `article:tag` dari tagar, JSON-LD (Organization lengkap dengan slogan/knowsAbout/areaServed, WebSite, NewsArticle, FAQPage, ContactPage, CollectionPage + ItemList, BreadcrumbList), serta `sitemap.xml` yang mencakup `/berita/kategori`, seluruh `/berita/kategori/{slug}` & `/berita/tag/{slug}`, `/kontribusi`, dan halaman informasi publik. Halaman paginasi arsip memakai `noindex, follow` + canonical sendiri.

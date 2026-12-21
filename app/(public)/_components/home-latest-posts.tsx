@@ -7,7 +7,7 @@ import { getPosts } from "@/lib/wp";
  * masuk ke static shell dan diperbarui lewat webhook revalidate.
  */
 export async function HomeLatestPosts() {
-  const { posts } = await getPosts({ perPage: 6 });
+  const { posts } = await getPosts({ perPage: 3 });
 
   if (posts.length === 0) {
     return (
