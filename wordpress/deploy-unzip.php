@@ -2,9 +2,9 @@
 /**
  * Endpoint deploy cepat untuk cPanel (FTP-only):
  * - GitHub Actions mengunggah SATU file `build.zip` ke Application root Next.js (mis. /home/USER/nextapp).
- * - Script ini (dipanggil via POST + header X-Deploy-Token) mengekstrak build.zip,
- *   membersihkan build lama (.next/static & .next/server), menghapus build.zip,
- *   lalu menyentuh tmp/restart.txt agar cPanel Node.js App (Passenger) restart.
+ * - Script ini (dipanggil via POST + header X-Deploy-Token) mengganti seluruh isi
+ *   Application root lama dengan isi build.zip (kecuali folder `tmp/` dan `build.zip`),
+ *   menghapus build.zip, lalu menyentuh tmp/restart.txt agar cPanel Node.js App restart.
  *
  * CARA PASANG (sekali saja):
  * 1. Salin file ini ke docroot subdomain PHP (mis. docroot cms.innhofarm.org) lewat cPanel File Manager.
@@ -36,6 +36,35 @@ function respond(int $status, array $payload): void
     http_response_code($status);
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     exit;
+}
+
+/** Hapus file/folder secara rekursif (termasuk symlink) dengan aman. */
+function deletePath(string $path): void
+{
+    if (is_link($path) || is_file($path)) {
+        @unlink($path);
+        return;
+    }
+    if (!is_dir($path)) {
+        return;
+    }
+
+    try {
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($iterator as $item) {
+            if ($item->isDir() && !$item->isLink()) {
+                @rmdir($item->getPathname());
+            } else {
+                @unlink($item->getPathname());
+            }
+        }
+    } catch (Exception $e) {
+        // Abaikan error pembersihan; tetap lanjut ke ekstraksi.
+    }
+    @rmdir($path);
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -92,31 +121,33 @@ for ($i = 0; $i < $zip->numFiles; $i++) {
     }
 }
 
-// Hapus build lama (.next/static & .next/server) agar chunk/manifest usang tidak menumpuk.
-$cleanupDirs = [
-    $target . '/.next/static',
-    $target . '/.next/server',
+// Pastikan arsip berisi file inti standalone sebelum build lama dihapus.
+$requiredEntries = [
+    'server.js',
+    'package.json',
+    'node_modules/next/package.json',
+    'node_modules/react/package.json',
 ];
-foreach ($cleanupDirs as $dir) {
-    if (!is_dir($dir)) {
+foreach ($requiredEntries as $required) {
+    if ($zip->locateName($required) === false) {
+        $zip->close();
+        respond(422, ['ok' => false, 'error' => 'build.zip tidak lengkap: ' . $required . ' tidak ditemukan.']);
+    }
+}
+
+// Bersihkan seluruh isi Application root lama agar file/folder yang sudah tidak
+// dipakai (node_modules lama, file public lama, sisa route lama, dll.) ikut terhapus.
+// Yang dipertahankan hanya build.zip (sedang diproses) dan folder tmp/ (restart Passenger).
+$oldEntries = [];
+foreach (new FilesystemIterator($target, FilesystemIterator::SKIP_DOTS) as $entry) {
+    $oldEntries[] = $entry->getPathname();
+}
+foreach ($oldEntries as $oldPath) {
+    $entryName = basename($oldPath);
+    if ($entryName === 'build.zip' || $entryName === 'tmp') {
         continue;
     }
-    try {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::CHILD_FIRST
-        );
-        foreach ($iterator as $item) {
-            if ($item->isDir() && !$item->isLink()) {
-                @rmdir($item->getPathname());
-            } else {
-                @unlink($item->getPathname());
-            }
-        }
-    } catch (Exception $e) {
-        // Abaikan error pembersihan; ekstraksi tetap dilanjutkan.
-    }
-    @rmdir($dir);
+    deletePath($oldPath);
 }
 
 if (!$zip->extractTo($target)) {
