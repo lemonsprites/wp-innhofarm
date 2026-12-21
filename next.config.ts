@@ -48,6 +48,17 @@ const nextConfig: NextConfig = {
         destination: "/kontribusi",
         permanent: true,
       },
+      // Pintasan mode Reels & Story (feed vertikal scroll tanpa batas).
+      {
+        source: "/reels",
+        destination: "/video",
+        permanent: true,
+      },
+      {
+        source: "/video/reels",
+        destination: "/video",
+        permanent: true,
+      },
       // Pintasan admin: langsung ke WordPress Admin di subdomain CMS
       // (termasuk halaman auth/login bawaan WordPress).
       {
@@ -90,6 +101,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "secure.gravatar.com",
         pathname: "/avatar/**",
+      },
+      // Thumbnail fallback untuk video YouTube/Shorts.
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/vi/**",
       },
     ],
   },

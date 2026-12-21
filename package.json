@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "verify": "pnpm lint && pnpm typecheck"
   },
   "dependencies": {
     "framer-motion": "^15.0.3",

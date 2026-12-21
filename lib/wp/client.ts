@@ -10,8 +10,8 @@ try {
 }
 
 const DEFAULT_WP_URL = "https://cms.innhofarm.org";
-const WP_TIMEOUT_MS = 12_000;
-const WP_MAX_ATTEMPTS = 2;
+const WP_TIMEOUT_MS = 8_000;
+const WP_MAX_ATTEMPTS = 3;
 
 export class WpRequestError extends Error {
   readonly status: number;
@@ -141,11 +141,16 @@ export async function wpFetch<T>(
       };
     } catch (error) {
       lastError = error;
-      const retryable =
-        !signal?.aborted &&
-        !(error instanceof WpRequestError && error.status < 500 && error.status !== 429);
+      const retryableStatus =
+        !(error instanceof WpRequestError) ||
+        error.status >= 500 ||
+        error.status === 429 ||
+        error.status === 408;
+      const retryable = !signal?.aborted && retryableStatus;
       if (attempt >= WP_MAX_ATTEMPTS || !retryable) break;
-      await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+      await new Promise((resolve) =>
+        setTimeout(resolve, 300 * 2 ** (attempt - 1)),
+      );
     } finally {
       clearTimeout(timer);
       if (signal) signal.removeEventListener("abort", onExternalAbort);

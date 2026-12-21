@@ -8,6 +8,8 @@ interface SectionHeadingProps {
   className?: string;
   id?: string;
   align?: "left" | "center";
+  /** Versi lebih rapat untuk beranda. */
+  compact?: boolean;
 }
 
 /** Heading section seragam: label kecil, judul, deskripsi, aksi opsional. */
@@ -19,6 +21,7 @@ export function SectionHeading({
   className = "",
   id,
   align = "left",
+  compact = false,
 }: SectionHeadingProps) {
   const centered = align === "center";
 
@@ -38,12 +41,22 @@ export function SectionHeading({
         ) : null}
         <h2
           id={id}
-          className="mt-2 text-balance text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl"
+          className={
+            compact
+              ? "mt-1.5 text-balance text-xl font-semibold tracking-tight text-stone-900 sm:text-2xl"
+              : "mt-2 text-balance text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl"
+          }
         >
           {title}
         </h2>
         {description ? (
-          <p className="mt-3 text-pretty text-sm leading-6 text-stone-600 sm:text-base">
+          <p
+            className={
+              compact
+                ? "mt-2 text-pretty text-sm leading-6 text-stone-600"
+                : "mt-3 text-pretty text-sm leading-6 text-stone-600 sm:text-base"
+            }
+          >
             {description}
           </p>
         ) : null}

@@ -8,6 +8,7 @@ import {
   getPageEntries,
   getPostEntries,
   getTags,
+  getVideoEntries,
 } from "@/lib/wp";
 
 /** Slug halaman yang ditangani route khusus Next.js (tidak didaftarkan ganda). */
@@ -19,6 +20,7 @@ const HIDDEN_PAGE_SLUGS = new Set([
   "struktur-kepengurusan",
   "program",
   "agenda",
+  "video",
   "kontribusi",
   "crowdfunding",
   "penulis",
@@ -42,12 +44,13 @@ function toDate(iso: string | undefined): Date | undefined {
  * /api/revalidate.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, pages, dokumentasi, agenda, categories, tags, authors] =
+  const [posts, pages, dokumentasi, agenda, video, categories, tags, authors] =
     await Promise.all([
       getPostEntries(),
       getPageEntries(),
       getDokumentasiEntries(),
       getAgendaEntries(),
+      getVideoEntries(),
       getCategories(),
       getTags(),
       getAuthors(),
@@ -91,6 +94,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: toDate(agenda[0]?.modified),
       changeFrequency: "weekly",
       priority: 0.7,
+    },
+    {
+      url: `${siteConfig.url}/video`,
+      lastModified: toDate(video[0]?.modified),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${siteConfig.url}/video/galeri`,
+      lastModified: toDate(video[0]?.modified),
+      changeFrequency: "weekly",
+      priority: 0.6,
     },
     {
       url: `${siteConfig.url}/kontribusi`,
@@ -202,6 +217,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const item of agenda) {
     entries.push({
       url: `${siteConfig.url}/agenda/${encodeURIComponent(item.slug)}`,
+      lastModified: toDate(item.modified),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    });
+  }
+
+  for (const item of video) {
+    entries.push({
+      url: `${siteConfig.url}/video/${encodeURIComponent(item.slug)}`,
       lastModified: toDate(item.modified),
       changeFrequency: "weekly",
       priority: 0.6,

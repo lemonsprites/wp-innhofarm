@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Innhofarm Headless Bridge
  * Description: Jembatan WordPress -> Next.js: webhook revalidasi on-demand, tautan Draft Mode untuk preview, dan hardening dasar.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Yayasan Mitra Innhofarm Nusantara
  * License: GPL-2.0-or-later
  *
@@ -301,11 +301,255 @@ add_action(
 );
 
 /* -------------------------------------------------------------------------
+ * 0c. Custom post type "Video" (Reels & Story Kegiatan) — dikelola dari WP
+ * ---------------------------------------------------------------------- */
+
+function innhofarm_headless_sanitize_video_url($value) {
+	$value = trim((string) $value);
+	if ($value === '') {
+		return '';
+	}
+	return esc_url_raw($value);
+}
+
+function innhofarm_headless_sanitize_video_aspect($value) {
+	$value = strtolower(trim((string) $value));
+	return in_array($value, array('vertical', 'landscape'), true) ? $value : 'vertical';
+}
+
+add_action(
+	'init',
+	function () {
+		register_post_type(
+			'video',
+			array(
+				'labels'       => array(
+					'name'          => 'Video',
+					'singular_name' => 'Video',
+					'menu_name'     => 'Video',
+					'add_new_item'  => 'Tambah Video',
+					'edit_item'     => 'Edit Video',
+					'new_item'      => 'Video Baru',
+					'view_item'     => 'Lihat Video',
+					'search_items'  => 'Cari Video',
+					'not_found'     => 'Belum ada video',
+				),
+				'public'       => true,
+				'show_in_rest' => true,
+				'rest_base'    => 'video',
+				'has_archive'  => false,
+				'rewrite'      => array('slug' => 'video'),
+				'menu_icon'    => 'dashicons-video-alt3',
+				'supports'     => array('title', 'editor', 'excerpt', 'thumbnail', 'custom-fields'),
+			)
+		);
+
+		$meta_fields = array(
+			'video_url'      => 'innhofarm_headless_sanitize_video_url',
+			'video_duration' => 'sanitize_text_field',
+			'video_aspect'   => 'innhofarm_headless_sanitize_video_aspect',
+		);
+		foreach ($meta_fields as $meta_key => $sanitize_callback) {
+			register_post_meta(
+				'video',
+				$meta_key,
+				array(
+					'type'              => 'string',
+					'single'            => true,
+					'show_in_rest'      => true,
+					'sanitize_callback' => $sanitize_callback,
+					'auth_callback'     => function () {
+						return current_user_can('edit_posts');
+					},
+				)
+			);
+		}
+	}
+);
+
+function innhofarm_headless_enqueue_video_admin_assets($hook_suffix): void {
+	if (!in_array($hook_suffix, array('post.php', 'post-new.php'), true)) {
+		return;
+	}
+	$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+	if (!$screen || $screen->post_type !== 'video') {
+		return;
+	}
+	wp_enqueue_media();
+}
+add_action('admin_enqueue_scripts', 'innhofarm_headless_enqueue_video_admin_assets');
+
+function innhofarm_headless_render_video_meta_box($post): void {
+	wp_nonce_field('innhofarm_headless_video_meta', 'innhofarm_headless_video_nonce');
+
+	$url      = (string) get_post_meta($post->ID, 'video_url', true);
+	$duration = (string) get_post_meta($post->ID, 'video_duration', true);
+	$aspect   = (string) get_post_meta($post->ID, 'video_aspect', true);
+	$aspect   = in_array($aspect, array('vertical', 'landscape'), true) ? $aspect : 'vertical';
+	?>
+	<style>
+		.innhofarm-video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+		.innhofarm-video-grid p { margin: 0; }
+		.innhofarm-video-grid label { display: block; margin-bottom: 4px; font-weight: 600; }
+		.innhofarm-video-grid input, .innhofarm-video-grid select { width: 100%; }
+		.innhofarm-video-url { display: flex; gap: 8px; }
+		.innhofarm-video-url input { flex: 1; }
+		@media (max-width: 782px) { .innhofarm-video-grid { grid-template-columns: 1fr; } .innhofarm-video-url { flex-direction: column; } }
+	</style>
+	<p>
+		<label for="video_url"><strong>URL Video</strong></label>
+	</p>
+	<div class="innhofarm-video-url">
+		<input type="url" id="video_url" name="video_url" value="<?php echo esc_attr($url); ?>" placeholder="https://www.youtube.com/shorts/... atau https://.../video.mp4" />
+		<button type="button" class="button" id="innhofarm-video-pick">Pilih dari Media Library</button>
+	</div>
+	<p class="description">Tempel tautan YouTube/YouTube Shorts, atau pilih file video (MP4/WebM) dari Media Library WordPress.</p>
+	<div class="innhofarm-video-grid" style="margin-top: 14px;">
+		<p>
+			<label for="video_duration">Durasi (opsional)</label>
+			<input type="text" id="video_duration" name="video_duration" value="<?php echo esc_attr($duration); ?>" placeholder="00:45" />
+		</p>
+		<p>
+			<label for="video_aspect">Format video</label>
+			<select id="video_aspect" name="video_aspect">
+				<option value="vertical" <?php selected($aspect, 'vertical'); ?>>Vertikal — Reels/Story (9:16)</option>
+				<option value="landscape" <?php selected($aspect, 'landscape'); ?>>Lanskap (16:9)</option>
+			</select>
+		</p>
+	</div>
+	<p class="description" style="margin-top: 12px;">Featured image dipakai sebagai cover/thumbnail; Excerpt sebagai caption; konten sebagai deskripsi.</p>
+	<script>
+		(function () {
+			function initVideoPicker() {
+				var btn = document.getElementById('innhofarm-video-pick');
+				if (!btn || !window.wp || !wp.media) {
+					return;
+				}
+				btn.addEventListener('click', function (event) {
+					event.preventDefault();
+					var frame = wp.media({
+						title: 'Pilih video',
+						button: { text: 'Gunakan video ini' },
+						library: { type: 'video' },
+						multiple: false,
+					});
+					frame.on('select', function () {
+						var selection = frame.state().get('selection').first();
+						if (!selection) {
+							return;
+						}
+						var attachment = selection.toJSON();
+						var input = document.getElementById('video_url');
+						if (input && attachment.url) {
+							input.value = attachment.url;
+						}
+					});
+					frame.open();
+				});
+			}
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', initVideoPicker);
+			} else {
+				initVideoPicker();
+			}
+		})();
+	</script>
+	<?php
+}
+
+add_action(
+	'add_meta_boxes',
+	function () {
+		add_meta_box(
+			'innhofarm-video-details',
+			'Detail Video',
+			'innhofarm_headless_render_video_meta_box',
+			'video',
+			'normal',
+			'high'
+		);
+	}
+);
+
+add_action(
+	'save_post_video',
+	function ($post_id, $post) {
+		if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+			return;
+		}
+		if (wp_is_post_revision($post_id)) {
+			return;
+		}
+		$nonce = isset($_POST['innhofarm_headless_video_nonce']) ? sanitize_text_field(wp_unslash($_POST['innhofarm_headless_video_nonce'])) : '';
+		if (!wp_verify_nonce($nonce, 'innhofarm_headless_video_meta')) {
+			return;
+		}
+		if (!current_user_can('edit_post', $post_id)) {
+			return;
+		}
+
+		$fields = array(
+			'video_url'      => 'innhofarm_headless_sanitize_video_url',
+			'video_duration' => 'sanitize_text_field',
+			'video_aspect'   => 'innhofarm_headless_sanitize_video_aspect',
+		);
+		foreach ($fields as $meta_key => $sanitize_callback) {
+			$raw   = isset($_POST[$meta_key]) ? wp_unslash($_POST[$meta_key]) : '';
+			$value = call_user_func($sanitize_callback, $raw);
+			if ($value !== '' && $value !== null) {
+				update_post_meta($post_id, $meta_key, $value);
+			} else {
+				delete_post_meta($post_id, $meta_key);
+			}
+		}
+	},
+	10,
+	2
+);
+
+/* Kolom Media & Durasi pada daftar Video di WP Admin. */
+add_filter(
+	'manage_video_posts_columns',
+	function ($columns) {
+		$new = array();
+		foreach ($columns as $key => $label) {
+			$new[$key] = $label;
+			if ($key === 'title') {
+				$new['video_media']    = 'Media';
+				$new['video_duration'] = 'Durasi';
+			}
+		}
+		return $new;
+	}
+);
+
+add_action(
+	'manage_video_posts_custom_column',
+	function ($column, $post_id) {
+		if ($column === 'video_media') {
+			$url = (string) get_post_meta($post_id, 'video_url', true);
+			if (!$url) {
+				echo '—';
+			} elseif (preg_match('/(youtube\.com|youtu\.be)/i', $url)) {
+				echo 'YouTube';
+			} else {
+				echo 'File video';
+			}
+		} elseif ($column === 'video_duration') {
+			$duration = (string) get_post_meta($post_id, 'video_duration', true);
+			echo $duration ? esc_html($duration) : '—';
+		}
+	},
+	10,
+	2
+);
+
+/* -------------------------------------------------------------------------
  * 1. Webhook revalidasi on-demand ke Next.js
  * ---------------------------------------------------------------------- */
 
 function innhofarm_headless_post_types(): array {
-        return apply_filters('innhofarm_headless_post_types', array('post', 'page', 'dokumentasi', 'agenda'));
+        return apply_filters('innhofarm_headless_post_types', array('post', 'page', 'dokumentasi', 'agenda', 'video'));
 }
 
 /** Tipe yang dikirim ke webhook (termasuk attachment untuk galeri). */

@@ -4,7 +4,20 @@ import { Pagination } from "@/components/pagination";
 import { getDokumentasiList } from "@/lib/wp";
 
 export async function DokumentasiList({ page }: { page: number }) {
-  const { items, totalPages, total } = await getDokumentasiList({ page });
+  const { items, totalPages, total, unavailable } = await getDokumentasiList({
+    page,
+  });
+
+  if (unavailable) {
+    return (
+      <EmptyState
+        title="Dokumentasi belum bisa dimuat"
+        description="Sumber konten sedang tidak dapat dihubungi. Coba muat ulang halaman beberapa saat lagi."
+        actionHref="/dokumentasi"
+        actionLabel="Muat ulang"
+      />
+    );
+  }
 
   if (items.length === 0) {
     return (

@@ -4,6 +4,7 @@ import { sanitizeWpHtml } from "./sanitize";
 import type {
   AgendaMode,
   AgendaStatus,
+  VideoAspect,
   WpAgenda,
   WpAgendaRaw,
   WpAuthor,
@@ -22,6 +23,8 @@ import type {
   WpPostRaw,
   WpSeo,
   WpTerm,
+  WpVideo,
+  WpVideoRaw,
   WpYoastHead,
 } from "./types";
 
@@ -234,7 +237,7 @@ function normalizeAgendaDate(value: unknown): string | null {
   return parsed.toISOString().slice(0, 10);
 }
 
-function cleanAgendaText(value: unknown): string | null {
+function cleanMetaText(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const text = stripHtml(decodeHtmlEntities(value)).trim();
   return text || null;
@@ -288,12 +291,43 @@ export function mapWpAgenda(
     link: `/agenda/${raw.slug}`,
     startDate,
     endDate,
-    time: cleanAgendaText(meta.agenda_time),
-    location: cleanAgendaText(meta.agenda_location),
-    address: cleanAgendaText(meta.agenda_address),
+    time: cleanMetaText(meta.agenda_time),
+    location: cleanMetaText(meta.agenda_location),
+    address: cleanMetaText(meta.agenda_address),
     mode,
     registrationUrl: agendaUrl(meta.agenda_link),
     status: resolveAgendaStatus(startDate, endDate, today),
+  };
+}
+
+export function mapWpVideo(raw: WpVideoRaw): WpVideo {
+  const base = mapContentBase(raw);
+  const meta = raw.meta ?? {};
+
+  let videoUrl: string | null = null;
+  if (typeof meta.video_url === "string" && meta.video_url.trim()) {
+    try {
+      const parsed = new URL(meta.video_url.trim());
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        videoUrl = parsed.toString();
+      }
+    } catch {
+      // URL video tidak valid
+    }
+  }
+
+  const rawAspect =
+    typeof meta.video_aspect === "string"
+      ? meta.video_aspect.trim().toLowerCase()
+      : "";
+  const aspect: VideoAspect = rawAspect === "landscape" ? "landscape" : "vertical";
+
+  return {
+    ...base,
+    link: `/video/${raw.slug}`,
+    videoUrl,
+    duration: cleanMetaText(meta.video_duration),
+    aspect,
   };
 }
 

@@ -124,6 +124,17 @@ export interface WpAgendaRaw extends WpPostRaw {
   meta?: WpAgendaMetaRaw;
 }
 
+export interface WpVideoMetaRaw {
+  video_url?: string;
+  video_duration?: string;
+  video_aspect?: string;
+}
+
+/** CPT "video" (Reels & Story Kegiatan) dari WordPress. */
+export interface WpVideoRaw extends WpPostRaw {
+  meta?: WpVideoMetaRaw;
+}
+
 /** Field minimal untuk daftar slug (sitemap / generateStaticParams). */
 export interface WpEntryRaw {
   slug: string;
@@ -261,6 +272,23 @@ export interface WpAgenda extends WpContentBase {
   status: AgendaStatus;
 }
 
+export type VideoAspect = "vertical" | "landscape";
+
+/** Video pendek (Reels/Story) yang dikelola lewat CPT WordPress `video`. */
+export interface WpVideo extends WpContentBase {
+  videoUrl: string | null;
+  duration: string | null;
+  aspect: VideoAspect;
+}
+
+export interface WpVideoListResult {
+  items: WpVideo[];
+  page: number;
+  perPage: number;
+  total: number;
+  totalPages: number;
+}
+
 export interface WpPostListResult {
   posts: WpPost[];
   page: number;
@@ -275,6 +303,8 @@ export interface WpDokumentasiListResult {
   perPage: number;
   total: number;
   totalPages: number;
+  /** true bila WordPress gagal dihubungi setelah beberapa percobaan. */
+  unavailable?: boolean;
 }
 
 export interface WpGalleryImage {
@@ -301,6 +331,6 @@ export interface WpSitemapEntry {
 }
 
 export interface WpPreviewTarget {
-  type: "post" | "page" | "dokumentasi" | "agenda";
+  type: "post" | "page" | "dokumentasi" | "agenda" | "video";
   slug: string;
 }
