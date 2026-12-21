@@ -12,6 +12,7 @@ export async function HomeGallery() {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <SectionHeading
+        align="center"
         eyebrow="Galeri"
         title="Potret kegiatan kami"
         description="Dokumentasi visual kegiatan dan program yang terbuka untuk masyarakat."

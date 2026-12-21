@@ -58,17 +58,17 @@ export default function ProgramPage() {
         title="Kerja nyata untuk pertanian dan masyarakat"
         description="Kami bekerja bersama petani, masyarakat desa, dan mitra lintas sektor melalui empat fokus program yang saling mendukung — dari inovasi pertanian hingga penguatan ketahanan pangan."
       >
-        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
-          <span className="rounded-sm border border-emerald-200 bg-white px-3 py-1.5 font-medium text-emerald-800">
+        <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-emerald-50">
+          <span className="rounded-sm border border-gold/60 bg-gold/15 px-3 py-1.5 font-medium text-gold">
             4 fokus program
           </span>
-          <span className="rounded-sm border border-stone-200 bg-white px-3 py-1.5 font-medium">
+          <span className="rounded-sm border border-white/25 bg-white/10 px-3 py-1.5 font-medium">
             Berbasis kebutuhan warga
           </span>
-          <span className="rounded-sm border border-stone-200 bg-white px-3 py-1.5 font-medium">
+          <span className="rounded-sm border border-white/25 bg-white/10 px-3 py-1.5 font-medium">
             Kolaboratif &amp; berkelanjutan
           </span>
-          <span className="text-stone-500">
+          <span className="text-emerald-100/75">
             Diperbarui {publicInfoUpdatedAt}
           </span>
         </div>

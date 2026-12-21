@@ -29,11 +29,16 @@ export function DesktopNav() {
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "rounded-sm bg-emerald-50 px-3 py-2 text-[13px] font-medium text-emerald-800 xl:px-3.5 xl:text-sm"
-                : "rounded-sm px-3 py-2 text-[13px] font-medium text-stone-600 transition-colors hover:bg-emerald-50 hover:text-emerald-800 xl:px-3.5 xl:text-sm"
+                ? "relative rounded-sm px-2.5 py-2 text-[13px] font-semibold text-emerald-800 after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-gold xl:px-3 xl:text-sm"
+                : "rounded-sm px-2.5 py-2 text-[13px] font-medium text-stone-700 transition-colors hover:text-emerald-700 xl:px-3 xl:text-sm"
             }
           >
             {item.label}
+            {"badge" in item && item.badge ? (
+              <span className="ml-1.5 inline-flex rounded-sm bg-gold px-1.5 py-0.5 align-middle text-[9px] font-bold uppercase tracking-wide text-stone-900">
+                {item.badge}
+              </span>
+            ) : null}
           </Link>
         );
       })}

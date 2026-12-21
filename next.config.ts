@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
         destination: "/profil",
         permanent: true,
       },
+      // Fitur crowdfunding kini disebut Fitur Kontribusi.
+      {
+        source: "/crowdfunding",
+        destination: "/kontribusi",
+        permanent: true,
+      },
       // Pintasan admin: langsung ke WordPress Admin di subdomain CMS
       // (termasuk halaman auth/login bawaan WordPress).
       {

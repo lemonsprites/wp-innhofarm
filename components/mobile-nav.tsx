@@ -12,9 +12,7 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /** Tautan tata kelola yang tidak tampil di navigasi utama. */
-const SECONDARY_ITEMS = siteConfig.publicInfoNav.filter(
-  (item) => !siteConfig.nav.some((navItem) => navItem.href === item.href),
-);
+const SECONDARY_ITEMS = siteConfig.publicInfoNav;
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -78,11 +76,16 @@ export function MobileNav() {
                   aria-current={active ? "page" : undefined}
                   className={
                     active
-                      ? "rounded-sm bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-                      : "rounded-sm px-3 py-2 text-sm font-medium text-stone-600 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
+                      ? "flex items-center justify-between gap-2 rounded-sm bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800"
+                      : "flex items-center justify-between gap-2 rounded-sm px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-emerald-50 hover:text-emerald-800"
                   }
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {"badge" in item && item.badge ? (
+                    <span className="rounded-sm bg-gold px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-stone-900">
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               );
             })}

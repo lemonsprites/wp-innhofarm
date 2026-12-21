@@ -78,7 +78,7 @@ export default async function KontakPage() {
             href={`${contactInfo.emailHref}?subject=${encodeURIComponent(
               "Pertanyaan — Situs Innhofarm",
             )}`}
-            className="inline-flex items-center gap-2 rounded-sm bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
+            className="inline-flex items-center gap-2 rounded-sm bg-gold px-5 py-2.5 text-sm font-semibold text-stone-900 transition-colors hover:bg-[#fccb88]"
           >
             Kirim Email <span aria-hidden>→</span>
           </a>
@@ -86,9 +86,9 @@ export default async function KontakPage() {
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-800 transition-colors hover:border-emerald-300 hover:text-emerald-800"
+            className="inline-flex items-center gap-2 rounded-sm border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
           >
-            Chat WhatsApp <span aria-hidden>↗</span>
+            Chat WhatsApp <span aria-hidden="true">↗</span>
           </a>
         </div>
       </PublicPageHero>

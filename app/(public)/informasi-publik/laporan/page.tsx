@@ -72,7 +72,7 @@ export default function LaporanTransparansiPage() {
         title="Laporan & Transparansi"
         description="Bagaimana yayasan mempertanggungjawabkan program dan keuangannya kepada organ yayasan, mitra, dan masyarakat."
       >
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-emerald-100/75">
           Terakhir diperbarui: {publicInfoUpdatedAt}
         </p>
       </PublicPageHero>

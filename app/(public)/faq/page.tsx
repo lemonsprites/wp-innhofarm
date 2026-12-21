@@ -60,7 +60,7 @@ export default function FaqPage() {
         title="Pertanyaan umum"
         description="Jawaban singkat atas pertanyaan yang sering diajukan tentang yayasan, program, kolaborasi, dan layanan kami."
       >
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-emerald-100/75">
           Terakhir diperbarui: {publicInfoUpdatedAt}
         </p>
       </PublicPageHero>

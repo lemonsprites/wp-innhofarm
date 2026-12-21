@@ -440,6 +440,67 @@ export const complaintScope: string[] = [
   "Permintaan informasi yang belum terjawab melalui kanal informasi publik.",
 ];
 
+export interface KontribusiPreview {
+  category: string;
+  title: string;
+  description: string;
+  image: string;
+}
+
+/** Pratinjau program yang akan didukung melalui fitur kontribusi (placeholder). */
+export const kontribusiPreviews: KontribusiPreview[] = [
+  {
+    category: "Pertanian",
+    title: "Inovasi Pertanian & Pendampingan Petani",
+    description:
+      "Dukungan untuk pelatihan, uji coba praktik budidaya, dan pendampingan petani di lapangan.",
+    image: "/images/kegiatan-diskusi.jpg",
+  },
+  {
+    category: "Pemberdayaan",
+    title: "Pemberdayaan Masyarakat Desa",
+    description:
+      "Penguatan kapasitas kelompok masyarakat melalui edukasi, pelatihan, dan pendampingan usaha.",
+    image: "/images/kegiatan-tim.jpg",
+  },
+  {
+    category: "Pangan",
+    title: "Ketahanan Pangan & Produk Lokal",
+    description:
+      "Penguatan produksi pangan lokal, pengelolaan hasil panen, dan pengembangan produk masyarakat.",
+    image: "/images/kegiatan-produk.jpg",
+  },
+];
+
+export interface KontribusiReadinessItem {
+  title: string;
+  description: string;
+}
+
+/** Tahapan penyiapan fitur kontribusi (semua masih placeholder). */
+export const kontribusiReadiness: KontribusiReadinessItem[] = [
+  {
+    title: "Rencana program & kebutuhan dana",
+    description:
+      "Program yang akan didukung dan rincian kebutuhan sedang difinalisasi bersama pengurus.",
+  },
+  {
+    title: "Sistem kontribusi & verifikasi",
+    description:
+      "Kanal kontribusi resmi dan mekanisme verifikasinya sedang dikembangkan.",
+  },
+  {
+    title: "Laporan penggunaan dana",
+    description:
+      "Format laporan berkala disiapkan agar setiap kontribusi dapat dipertanggungjawabkan.",
+  },
+  {
+    title: "Peluncuran publik",
+    description:
+      "Halaman fitur kontribusi akan diumumkan melalui situs dan kanal resmi yayasan.",
+  },
+];
+
 /** Keperluan yang dapat dibantu melalui sekretariat (halaman Kontak). */
 export const contactPurposes: Array<{ title: string; description: string }> = [
   {

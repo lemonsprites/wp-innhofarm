@@ -95,9 +95,9 @@ export default async function TentangKamiPage() {
         </div>
       </section>
 
-      <section className="border-y border-stone-200 bg-white">
+      <section className="border-y border-stone-200 bg-stone-100">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-          <Reveal>
+          <Reveal className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
               Nilai Kami
             </p>

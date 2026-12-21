@@ -16,6 +16,8 @@ const HIDDEN_PAGE_SLUGS = new Set([
   "about",
   "struktur-kepengurusan",
   "program",
+  "kontribusi",
+  "crowdfunding",
   "informasi-publik",
   "faq",
   "pengaduan",
@@ -76,6 +78,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteConfig.url}/program`,
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${siteConfig.url}/kontribusi`,
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
     {
       url: `${siteConfig.url}/informasi-publik`,

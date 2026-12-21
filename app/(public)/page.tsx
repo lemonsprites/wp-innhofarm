@@ -7,6 +7,7 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { HomeAbout } from "./_components/home-about";
 import { HomeCta } from "./_components/home-cta";
+import { HomeKontribusi } from "./_components/home-kontribusi";
 import { HomeDokumentasi } from "./_components/home-dokumentasi";
 import { HomeGallery } from "./_components/home-gallery";
 import { HomeHero } from "./_components/home-hero";
@@ -147,6 +148,7 @@ export default function HomePage() {
       <HomeAbout />
       <HomePrograms />
       <HomePublicInfo />
+      <HomeKontribusi />
 
       <AdBanner
         slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_BERANDA}
@@ -156,13 +158,14 @@ export default function HomePage() {
 
       <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <SectionHeading
+          align="center"
           eyebrow="Berita Terbaru"
           title="Kabar & gagasan dari lapangan"
           description="Catatan kegiatan, program, dan kabar terbaru dari Yayasan Mitra Innhofarm Nusantara."
           action={
             <Link
               href="/berita"
-              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+              className="text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-900"
             >
               Semua berita →
             </Link>

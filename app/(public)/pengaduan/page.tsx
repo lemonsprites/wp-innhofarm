@@ -60,7 +60,7 @@ export default function PengaduanPage() {
         title="Sampaikan pengaduan atau aspirasi Anda"
         description="Masukan dari masyarakat membantu kami bekerja lebih baik. Gunakan kanal resmi di bawah ini agar laporan tercatat dan dapat ditindaklanjuti."
       >
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-emerald-100/75">
           Terakhir diperbarui: {publicInfoUpdatedAt}
         </p>
       </PublicPageHero>

@@ -9,7 +9,7 @@ export function HomeCta() {
           title="Mari berkolaborasi untuk pertanian yang berkelanjutan"
           description="Terbuka untuk kolaborasi dengan pemerintah, akademisi, pelaku usaha, komunitas, dan masyarakat luas."
           primary={{ href: "/kontak", label: "Hubungi Kami" }}
-          secondary={{ href: "/profil", label: "Profil Lembaga" }}
+          secondary={{ href: "/kontribusi", label: "Fitur Kontribusi — Segera Hadir" }}
         />
       </Reveal>
     </section>

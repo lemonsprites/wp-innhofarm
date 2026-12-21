@@ -12,6 +12,7 @@ export async function HomeDokumentasi() {
     <section className="border-y border-stone-200 bg-white">
       <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <SectionHeading
+          align="center"
           eyebrow="Dokumentasi"
           title="Catatan & dokumentasi kegiatan"
           description="Arsip kegiatan, program, dan momen penting yang telah kami jalankan bersama masyarakat."

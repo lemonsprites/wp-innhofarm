@@ -118,7 +118,7 @@ export default function InformasiPublikPage() {
         title="Keterbukaan informasi untuk bersama"
         description="Kami membuka informasi mengenai identitas lembaga, program, tata kelola, dan layanan agar masyarakat mudah mengakses informasi serta ikut mengawasi jalannya program."
       >
-        <p className="text-xs text-stone-500">
+        <p className="text-xs text-emerald-100/75">
           Terakhir diperbarui: {publicInfoUpdatedAt}
         </p>
       </PublicPageHero>

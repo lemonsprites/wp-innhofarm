@@ -8,7 +8,8 @@ import type { WpPage } from "@/lib/wp";
 
 export function AboutProfile({ page }: { page: WpPage | null }) {
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+    <section className="bg-white">
+      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr]">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
@@ -75,6 +76,7 @@ export function AboutProfile({ page }: { page: WpPage | null }) {
             </Link>
           </aside>
         </Reveal>
+      </div>
       </div>
     </section>
   );

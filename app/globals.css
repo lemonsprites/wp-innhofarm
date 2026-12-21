@@ -2,12 +2,59 @@
 @plugin "@tailwindcss/typography";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-roboto);
+  --font-display: var(--font-jost);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/*
+ * Palet adaptasi template nature (Environs):
+ * - primary hijau logo (#1E7042) — kontras 6.08:1 di atas putih, 4.72:1 di atas cream
+ * - secondary cream (#F3E0C6) — teks gelap #222 di atasnya 12.34:1
+ * - accent gold (#F8B864) — hanya untuk badge/aksen/dekorasi; dengan teks #222 kontras 9.12:1
+ *   (jangan pakai teks putih di atas gold: hanya 1.75:1)
+ * - deep forest (#143F2A / #0B281B) untuk section gelap, CTA, footer
+ */
+@theme {
+  --color-emerald-50: #f1f7f3;
+  --color-emerald-100: #ddefe3;
+  --color-emerald-200: #bddfc9;
+  --color-emerald-300: #91c7a5;
+  --color-emerald-400: #5ea97c;
+  --color-emerald-500: #348d5b;
+  --color-emerald-600: #267a4c;
+  --color-emerald-700: #1e7042;
+  --color-emerald-800: #19603a;
+  --color-emerald-900: #14432e;
+  --color-emerald-950: #0b281b;
+
+  --color-stone-50: #fbf8f2;
+  --color-stone-100: #f3e7d4;
+  --color-stone-200: #e5d5bd;
+  --color-stone-300: #d2bfa3;
+  --color-stone-400: #af9b80;
+  --color-stone-500: #85745e;
+  --color-stone-600: #6b5d4c;
+  --color-stone-700: #4d4337;
+  --color-stone-800: #332d26;
+  --color-stone-900: #222222;
+
+  --color-gold: #f8b864;
+  --color-cream: #f3e0c6;
+  --color-forest: #143f2a;
 }
 
 :root {
   color-scheme: light;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-jost), var(--font-roboto), sans-serif;
 }
 
 html {
@@ -21,12 +68,12 @@ html {
 }
 
 ::selection {
-  background-color: #a7f3d0;
-  color: #064e3b;
+  background-color: #f8b864;
+  color: #222222;
 }
 
 :focus-visible {
-  outline: 2px solid #047857;
+  outline: 2px solid #1e7042;
   outline-offset: 2px;
 }
 
@@ -54,10 +101,10 @@ html {
 }
 
 .wp-content blockquote {
-  border-left: 3px solid #059669;
+  border-left: 3px solid #1e7042;
   padding-left: 1rem;
   font-style: normal;
-  color: #44403c;
+  color: #4d4337;
 }
 
 .wp-content table {
@@ -74,7 +121,7 @@ html {
   margin-top: 0.5rem;
   text-align: center;
   font-size: 0.8125rem;
-  color: #78716c;
+  color: #6b5d4c;
 }
 
 .wp-content .alignwide {

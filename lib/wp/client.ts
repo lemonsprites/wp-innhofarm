@@ -1,6 +1,17 @@
 import "server-only";
+import dns from "node:dns";
+
+// Sebagian lingkungan hosting (termasuk sandbox NAT64) gagal menjangkau WP
+// lewat IPv6. Utamakan IPv4 agar fetch runtime dari server tetap stabil.
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  // runtime tanpa dukungan setDefaultResultOrder — abaikan
+}
 
 const DEFAULT_WP_URL = "https://cms.innhofarm.org";
+const WP_TIMEOUT_MS = 12_000;
+const WP_MAX_ATTEMPTS = 2;
 
 export class WpRequestError extends Error {
   readonly status: number;
@@ -77,31 +88,60 @@ export async function wpFetch<T>(
     headers.Authorization = auth;
   }
 
-  const response = await fetch(url, { headers, signal });
+  let lastError: unknown;
 
-  if (!response.ok) {
-    let code: string | null = null;
-    let detail = "";
-    try {
-      const body = (await response.json()) as { code?: string; message?: string };
-      code = body.code ?? null;
-      detail = body.message ?? body.code ?? "";
-    } catch {
-      // body bukan JSON, abaikan
-    }
-    throw new WpRequestError(
-      `WordPress REST API ${response.status} untuk ${url.pathname}${detail ? `: ${detail}` : ""}`,
-      response.status,
-      url.toString(),
-      code,
+  for (let attempt = 1; attempt <= WP_MAX_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () => controller.abort(new Error("WordPress fetch timeout")),
+      WP_TIMEOUT_MS,
     );
+    const onExternalAbort = () => controller.abort(signal?.reason);
+    if (signal) {
+      if (signal.aborted) controller.abort(signal.reason);
+      else signal.addEventListener("abort", onExternalAbort, { once: true });
+    }
+
+    try {
+      const response = await fetch(url, { headers, signal: controller.signal });
+
+      if (!response.ok) {
+        let code: string | null = null;
+        let detail = "";
+        try {
+          const body = (await response.json()) as { code?: string; message?: string };
+          code = body.code ?? null;
+          detail = body.message ?? body.code ?? "";
+        } catch {
+          // body bukan JSON, abaikan
+        }
+        throw new WpRequestError(
+          `WordPress REST API ${response.status} untuk ${url.pathname}${detail ? `: ${detail}` : ""}`,
+          response.status,
+          url.toString(),
+          code,
+        );
+      }
+
+      const data = (await response.json()) as T;
+      return {
+        data,
+        total: Number(response.headers.get("x-wp-total") ?? 0),
+        totalPages: Number(response.headers.get("x-wp-totalpages") ?? 0),
+        headers: response.headers,
+      };
+    } catch (error) {
+      lastError = error;
+      const retryable =
+        !signal?.aborted &&
+        !(error instanceof WpRequestError && error.status < 500 && error.status !== 429);
+      if (attempt >= WP_MAX_ATTEMPTS || !retryable) break;
+      await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", onExternalAbort);
+    }
   }
 
-  const data = (await response.json()) as T;
-  return {
-    data,
-    total: Number(response.headers.get("x-wp-total") ?? 0),
-    totalPages: Number(response.headers.get("x-wp-totalpages") ?? 0),
-    headers: response.headers,
-  };
+  throw lastError;
 }

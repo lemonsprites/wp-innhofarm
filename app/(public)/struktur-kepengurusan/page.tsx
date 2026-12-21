@@ -36,7 +36,7 @@ export default function StrukturKepengurusanPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <section className="border-b border-stone-200 bg-stone-50">
+      <section className="border-b border-stone-200 bg-stone-100">
         <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <Reveal>
             <nav aria-label="Breadcrumb" className="text-sm text-stone-500">

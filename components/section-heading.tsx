@@ -7,6 +7,7 @@ interface SectionHeadingProps {
   action?: ReactNode;
   className?: string;
   id?: string;
+  align?: "left" | "center";
 }
 
 /** Heading section seragam: label kecil, judul, deskripsi, aksi opsional. */
@@ -17,12 +18,19 @@ export function SectionHeading({
   action,
   className = "",
   id,
+  align = "left",
 }: SectionHeadingProps) {
+  const centered = align === "center";
+
   return (
     <div
-      className={`flex flex-wrap items-end justify-between gap-5 ${className}`.trim()}
+      className={
+        centered
+          ? `text-center ${className}`.trim()
+          : `flex flex-wrap items-end justify-between gap-5 ${className}`.trim()
+      }
     >
-      <div className="max-w-2xl">
+      <div className={centered ? "mx-auto max-w-2xl" : "max-w-2xl"}>
         {eyebrow ? (
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
             {eyebrow}
@@ -40,7 +48,11 @@ export function SectionHeading({
           </p>
         ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? (
+        <div className={centered ? "mt-4 flex justify-center" : "shrink-0"}>
+          {action}
+        </div>
+      ) : null}
     </div>
   );
 }

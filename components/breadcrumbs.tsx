@@ -9,14 +9,18 @@ export interface Crumb {
 export function Breadcrumbs({
   items,
   className = "",
+  tone = "default",
 }: {
   items: Crumb[];
   className?: string;
+  tone?: "default" | "onDark";
 }) {
+  const onDark = tone === "onDark";
+
   return (
     <nav
       aria-label="Breadcrumb"
-      className={`text-sm text-stone-500 ${className}`}
+      className={`text-sm ${onDark ? "text-emerald-100/75" : "text-stone-500"} ${className}`.trim()}
     >
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {items.map((item, index) => {
@@ -29,20 +33,29 @@ export function Breadcrumbs({
               {item.href && !isLast ? (
                 <Link
                   href={item.href}
-                  className="transition-colors hover:text-emerald-700"
+                  className={
+                    onDark
+                      ? "transition-colors hover:text-gold"
+                      : "transition-colors hover:text-emerald-700"
+                  }
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={isLast ? "page" : undefined}
-                  className={isLast ? "text-stone-700" : undefined}
+                  className={
+                    isLast ? (onDark ? "text-white" : "text-stone-700") : undefined
+                  }
                 >
                   {item.label}
                 </span>
               )}
               {!isLast ? (
-                <span aria-hidden className="text-stone-300">
+                <span
+                  aria-hidden
+                  className={onDark ? "text-emerald-200/40" : "text-stone-300"}
+                >
                   /
                 </span>
               ) : null}
