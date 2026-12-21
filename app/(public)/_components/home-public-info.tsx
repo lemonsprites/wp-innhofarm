@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { SectionHeading } from "@/components/section-heading";
 
 const INFO_ITEMS = [
@@ -78,15 +77,6 @@ export function HomePublicInfo() {
             </Reveal>
           ))}
         </div>
-
-        <NoteBox className="mt-8" title="Catatan">
-          <p>
-            Sebagian data, seperti laporan tahunan dan laporan keuangan,
-            belum tersedia untuk publik dan ditandai secara terbuka di halaman
-            informasi publik. Data tersebut akan diperbarui secara berkala
-            setelah tersedia dan diverifikasi.
-          </p>
-        </NoteBox>
       </div>
     </section>
   );

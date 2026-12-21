@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { contactInfo } from "@/lib/content";
@@ -205,19 +204,18 @@ export default function PengaduanPage() {
             </Reveal>
           </div>
 
-          <NoteBox className="mt-6" title="Catatan Penting">
-            <p>
+          <div className="mt-6 rounded-sm border border-stone-200 bg-stone-50 p-5 sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-stone-900">
+              Kerahasiaan &amp; tindak lanjut
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-stone-600">
               Identitas pelapor tidak dipublikasikan dan hanya digunakan untuk
               keperluan klarifikasi serta tindak lanjut. Hindari mengirim
               dokumen yang bersifat sangat rahasia melalui kanal yang tidak
               dijamin keamanannya. Pengaduan yang berkaitan dengan dugaan
               tindak pidana agar juga disampaikan kepada aparat berwenang.
             </p>
-            <p>
-              Halaman ini merupakan kanal awal. Mekanisme penanganan pengaduan
-              secara rinci akan ditetapkan dan diumumkan kemudian.
-            </p>
-          </NoteBox>
+          </div>
         </div>
       </section>
 

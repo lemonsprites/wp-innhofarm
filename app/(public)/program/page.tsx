@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
@@ -168,27 +167,24 @@ export default function ProgramPage() {
             ))}
           </div>
 
-          <NoteBox className="mt-8">
-            <p>
-              Rincian program di halaman ini bersifat umum dan dapat
-              menyesuaikan kebutuhan lapangan, jadwal, serta kesepakatan dengan
-              mitra. Untuk informasi kegiatan terbaru, silakan lihat halaman{" "}
-              <Link
-                href="/berita"
-                className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
-              >
-                Berita
-              </Link>{" "}
-              dan{" "}
-              <Link
-                href="/dokumentasi"
-                className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
-              >
-                Dokumentasi
-              </Link>
-              , atau hubungi sekretariat.
-            </p>
-          </NoteBox>
+          <p className="mt-8 max-w-3xl text-sm leading-6 text-stone-600">
+            Kegiatan di lapangan dapat menyesuaikan kebutuhan, jadwal, dan
+            kesepakatan bersama mitra. Ikuti kabar terbaru melalui halaman{" "}
+            <Link
+              href="/berita"
+              className="font-medium text-emerald-700 underline-offset-2 hover:text-emerald-900 hover:underline"
+            >
+              Berita
+            </Link>{" "}
+            dan{" "}
+            <Link
+              href="/dokumentasi"
+              className="font-medium text-emerald-700 underline-offset-2 hover:text-emerald-900 hover:underline"
+            >
+              Dokumentasi
+            </Link>
+            , atau hubungi sekretariat.
+          </p>
         </div>
       </section>
 

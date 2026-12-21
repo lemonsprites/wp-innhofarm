@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { contactInfo } from "@/lib/content";
@@ -252,16 +251,14 @@ export default function InformasiPublikPage() {
           </ul>
         </div>
 
-        <NoteBox className="mt-5">
-          <p>
-            Daftar dokumen dan statusnya diperbarui secara berkala oleh
-            Sekretariat. Dokumen bertanda <strong>Dalam penyusunan</strong>{" "}
-            belum dapat dipublikasikan, sedangkan dokumen{" "}
-            <strong>Terbatas</strong> hanya tersedia bagi pihak yang berhak atau
-            melalui permintaan resmi. Informasi yang bersifat pribadi atau
-            rahasia tidak dibuka untuk publik.
-          </p>
-        </NoteBox>
+        <p className="mt-5 max-w-3xl text-sm leading-6 text-stone-600">
+          Daftar dokumen dan statusnya diperbarui secara berkala oleh
+          Sekretariat. Dokumen bertanda <strong>Dalam penyusunan</strong>{" "}
+          belum dapat dipublikasikan, sedangkan dokumen{" "}
+          <strong>Terbatas</strong> hanya tersedia bagi pihak yang berhak atau
+          melalui permintaan resmi. Informasi yang bersifat pribadi atau rahasia
+          tidak dibuka untuk publik.
+        </p>
       </section>
 
       <section className="border-y border-stone-200 bg-white">
@@ -295,14 +292,17 @@ export default function InformasiPublikPage() {
           </div>
 
           <div className="mt-8 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-            <NoteBox title="Catatan">
-              <p>
+            <div className="rounded-sm border border-stone-200 bg-stone-50 p-5">
+              <p className="text-sm font-semibold text-stone-900">
+                Ketentuan permohonan
+              </p>
+              <p className="mt-2 text-sm leading-6 text-stone-600">
                 Permohonan yang berisi data pribadi pihak lain, informasi
                 rahasia, atau dokumen yang belum ditetapkan untuk publik tidak
                 dapat diberikan. Bila informasi yang diminta tidak tersedia,
                 kami akan menyampaikan alasannya.
               </p>
-            </NoteBox>
+            </div>
 
             <div className="rounded-sm border border-stone-200 bg-stone-50 p-5">
               <p className="text-sm font-semibold text-stone-900">

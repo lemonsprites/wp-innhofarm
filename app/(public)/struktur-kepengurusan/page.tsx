@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { aboutContent, managementPrinciples } from "@/lib/content";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
@@ -92,14 +91,6 @@ export default function StrukturKepengurusanPage() {
         <div className="mt-10">
           <OrgChart />
         </div>
-
-        <NoteBox className="mt-10" title="Catatan">
-          <p>
-            Bagan ini menekankan peran dan fungsi masing-masing organ. Nama
-            pengurus, pembina, dan pengawas akan ditampilkan setelah data resmi
-            diperbarui dan mendapatkan persetujuan dari pihak terkait.
-          </p>
-        </NoteBox>
       </section>
 
       <section className="border-y border-stone-200 bg-white">

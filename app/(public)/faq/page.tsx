@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import {
@@ -107,35 +105,6 @@ export default function FaqPage() {
             </div>
           ))}
         </div>
-
-        <NoteBox className="mt-10" title="Catatan">
-          <p>
-            Jawaban di atas bersifat umum dan dapat diperbarui sewaktu-waktu.
-            Untuk informasi yang bersifat khusus atau permintaan resmi, silakan
-            hubungi sekretariat melalui halaman{" "}
-            <Link
-              href="/kontak"
-              className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
-            >
-              Kontak
-            </Link>
-            . Lihat juga{" "}
-            <Link
-              href="/informasi-publik"
-              className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
-            >
-              Pusat Informasi Publik
-            </Link>{" "}
-            dan{" "}
-            <Link
-              href="/pengaduan"
-              className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
-            >
-              Pengaduan &amp; Aspirasi
-            </Link>
-            .
-          </p>
-        </NoteBox>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">

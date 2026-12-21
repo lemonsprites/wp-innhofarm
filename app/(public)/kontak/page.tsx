@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LocationMap } from "@/components/location-map";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { contactInfo } from "@/lib/content";
@@ -207,14 +206,17 @@ export default async function KontakPage() {
         </Reveal>
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-          <NoteBox>
-            <p>
+          <div className="rounded-sm border border-stone-200 bg-stone-50 p-5">
+            <p className="text-sm font-semibold text-stone-900">
+              Sebelum berkunjung
+            </p>
+            <p className="mt-2 text-sm leading-6 text-stone-600">
               Kunjungan ke sekretariat sebaiknya dikonfirmasi terlebih dahulu
               melalui WhatsApp atau email agar tim yang sesuai dapat menerima.
               Untuk permohonan data resmi, gunakan email agar tercatat dengan
               rapi.
             </p>
-          </NoteBox>
+          </div>
 
           <div className="rounded-sm border border-stone-200 bg-white p-5 shadow-sm">
             <p className="text-sm font-semibold text-stone-900">

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
-import { NoteBox } from "@/components/note-box";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
 import { managementPrinciples } from "@/lib/content";
@@ -166,25 +165,18 @@ export default function LaporanTransparansiPage() {
           ))}
         </div>
 
-        <NoteBox className="mt-6" title="Catatan Transparansi">
-          <p>
-            Status di atas disusun dari informasi yang tersedia saat ini dan
-            akan diperbarui secara berkala. Laporan lengkap akan dipublikasikan
-            setelah ditetapkan oleh pengurus. Kami tidak mencantumkan angka
-            capaian atau rincian keuangan sebelum diverifikasi agar tidak
-            menyesatkan publik.
-          </p>
-          <p>
-            Permintaan data resmi dapat diajukan melalui sekretariat. Lihat{" "}
-            <Link
-              href="/informasi-publik#dokumen-publik"
-              className="font-medium text-emerald-800 underline underline-offset-2 hover:text-emerald-950"
-            >
-              daftar dokumen publik
-            </Link>{" "}
-            untuk status ketersediaan dokumen lainnya.
-          </p>
-        </NoteBox>
+        <p className="mt-6 max-w-3xl text-sm leading-6 text-stone-600">
+          Status laporan diperbarui secara berkala. Laporan lengkap
+          dipublikasikan setelah ditetapkan oleh pengurus; permintaan data
+          resmi dapat diajukan melalui sekretariat. Lihat{" "}
+          <Link
+            href="/informasi-publik#dokumen-publik"
+            className="font-medium text-emerald-700 underline-offset-2 hover:text-emerald-900 hover:underline"
+          >
+            daftar dokumen publik
+          </Link>{" "}
+          untuk status ketersediaan dokumen lainnya.
+        </p>
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">

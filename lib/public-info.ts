@@ -1,10 +1,10 @@
 /**
  * Data halaman informasi publik (program, transparansi, FAQ, pengaduan).
  *
- * Catatan: sebagian informasi (laporan keuangan, laporan tahunan, nama
- * pengurus, jadwal layanan) belum tersedia secara resmi. Data tersebut
- * sengaja ditandai "dalam penyusunan" / "terbatas" + kotak Catatan di UI,
- * bukan diisi angka atau nama yang belum terverifikasi.
+ * Sebagian informasi (laporan keuangan, laporan tahunan, nama pengurus,
+ * jadwal layanan) belum tersedia secara resmi. Data tersebut ditandai
+ * "dalam penyusunan" / "terbatas", bukan diisi angka atau nama yang belum
+ * terverifikasi.
  */
 
 import { aboutContent, contactInfo } from "@/lib/content";
@@ -370,7 +370,7 @@ export const faqItems: FaqItem[] = [
     question:
       "Apakah mahasiswa dapat melakukan penelitian, magang, atau KKN?",
     answer:
-      "Permohonan dapat diajukan melalui sekretariat dengan menyertakan proposal ringkas, kebutuhan data, dan rencana waktu. Persetujuan bergantung pada kesesuaian topik, jadwal, dan kesiapan tim. Catatan: skema penerimaan peserta magang/penelitian belum menjadi layanan rutin.",
+      "Permohonan dapat diajukan melalui sekretariat dengan menyertakan proposal ringkas, kebutuhan data, dan rencana waktu. Persetujuan bergantung pada kesesuaian topik, jadwal, dan kesiapan tim. Saat ini skema penerimaan peserta magang/penelitian belum menjadi layanan rutin, namun permohonan tetap dapat diajukan.",
   },
   {
     category: "Kolaborasi & Dukungan",
