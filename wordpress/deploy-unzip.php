@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-const DEPLOY_TOKEN = '9ea64b9ce27682e35efb98fa345a11a0ff1ab2361306e56b768d91cf5ae53b45';
+const DEPLOY_TOKEN = 'GANTI-DENGAN-TOKEN-ACAK-64-KARAKTER';
 const TARGET_DIR = '/home/innhofar/nextapp';
 
 header('Content-Type: application/json; charset=utf-8');

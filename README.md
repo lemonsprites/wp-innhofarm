@@ -221,6 +221,11 @@ Workflow `.github/workflows/deploy.yml` berjalan saat push ke branch `main` atau
 
 Cara ini hanya mengirim **1 file** lewat FTP (bukan ratusan/ribuan file `node_modules`), jadi jauh lebih cepat di koneksi FTP cPanel.
 
+Workflow menangani tiga jebakan umum deploy Next standalone di cPanel:
+- `pnpm-workspace.yaml` memakai `nodeLinker: hoisted` agar `node_modules` standalone berisi file nyata, bukan symlink pnpm (symlink membuat paket seperti `next`/`react` hilang dari zip → 503).
+- Symlink yang masih tersisa (mis. `.next/node_modules/postcss-<hash>`) di-dereferensi sebelum zip dibuat, dan isi zip divalidasi (`server.js`, `node_modules/next/package.json`, `.next/static/`, dll.).
+- `deploy/server.js` dipaksa bind ke `0.0.0.0` (mengabaikan env `HOSTNAME` dari server yang bisa membuat server gagal listen → 503), dan `scripts.start` di `deploy/package.json` diubah menjadi `node server.js` agar cPanel tidak mencari CLI `next` (di build lokal, `pnpm start` tetap memakai `next start`).
+
 **Penting — Application root di luar `public_html`.** cPanel Node.js Selector menolak Application root `public_html` (`Error Directory "public_html" not allowed`). Gunakan folder terpisah, mis. `nextapp` (`/home/USER/nextapp`). Buat **FTP account khusus deploy** dengan **Directory `nextapp`** agar login FTP langsung berada di root aplikasi (`/` = `nextapp`); workflow default `FTP_SERVER_DIR=/` lalu mengunggah `build.zip` ke `/home/USER/nextapp/build.zip`. Bila memakai FTP account yang root-nya home direktori, isi secret `FTP_SERVER_DIR=/nextapp/`.
 
 **GitHub Secrets** (Settings → Secrets and variables → Actions):
@@ -253,7 +258,7 @@ Cara ini hanya mengirim **1 file** lewat FTP (bukan ratusan/ribuan file `node_mo
 5. Cek cepat: buka URL endpoint di browser (GET) → harus membalas `405 Metode harus POST.`; artinya script aktif dan tidak bisa dipicu lewat URL biasa. Untuk keamanan ekstra, rename file setelah tidak dipakai.
 
 **Persiapan awal (sekali saja, sebelum deploy pertama):**
-1. Backup lalu kosongkan file WordPress lama di `public_html` (`index.php`, `wp-admin/`, `wp-includes/`, `wp-content/`, `wp-config.php`, `.htaccess` lama) — `public_html` bukan lagi root aplikasi. **Jangan hapus** `cgi-bin/` dan `.well-known/` bila ada.
+1. Backup lalu kosongkan file WordPress lama di `public_html` (`index.php`, `wp-admin/`, `wp-includes/`, `wp-content/`, `wp-config.php`) — `public_html` bukan lagi root aplikasi. **Jangan hapus** `cgi-bin/`, `.well-known/`, dan folder docroot subdomain `cms.innhofarm.org` (cek menu **Domains** untuk memastikan path-nya). Di `public_html/.htaccess`, hapus blok `# BEGIN WordPress ... # END WordPress`, tetapi **pertahankan** blok `# DO NOT REMOVE. CLOUDLINUX PASSENGER CONFIGURATION BEGIN ... END`.
 2. cPanel → **FTP Accounts** → Add FTP Account: isi **Directory** `nextapp` (user FTP akan langsung berada di `/home/USER/nextapp`, terbaca `/` di klien FTP), izin Read/Write. Simpan sebagai secrets `FTP_USERNAME` & `FTP_PASSWORD` (boleh juga mengubah directory FTP account lama menjadi `nextapp`).
 3. cPanel → **Setup Node.js App** → Create Application:
    - **Node.js version**: 24 (≥ 20.9) · **Application mode**: Production
@@ -262,6 +267,12 @@ Cara ini hanya mengirim **1 file** lewat FTP (bukan ratusan/ribuan file `node_mo
    - **Application startup file**: `server.js`
 4. Simpan, lalu jalankan restart sekali (bila diminta folder belum ada, buat dulu folder `nextapp` lewat File Manager). Upload berikutnya restart otomatis lewat `nextapp/tmp/restart.txt`.
 5. Verifikasi setelah deploy: `https://innhofarm.org/ads.txt`, `https://innhofarm.org/admin` (redirect ke WP Admin), `https://innhofarm.org/kebijakan-privasi`.
+
+**Troubleshooting 503 "Service Unavailable" di `innhofarm.org`:**
+1. Pastikan GitHub Actions terakhir hijau dan step ekstraksi membalas `{"ok":true,...}`. Di `/home/USER/nextapp` harus ada `server.js`, `node_modules/next/package.json`, `node_modules/react/package.json`, `.next/static/`, `.env.production`, dan tidak ada `build.zip`.
+2. Pastikan `.htaccess` di `public_html` sudah tidak memuat rewrite WordPress; hanya blok CloudLinux Passenger (plus handler PHP bila mau) yang tersisa.
+3. Klik **RESTART** di cPanel → Setup Node.js App setelah deploy. Bila `server.js` di server masih versi lama, workflow terbaru sudah memaksa bind `0.0.0.0`; alternatif cepat: tambah Environment Variable `HOSTNAME` = `0.0.0.0` di cPanel lalu restart.
+4. Bila masih 503, buka cPanel Terminal lalu jalankan `source /home/USER/nodevenv/nextapp/24/bin/activate && cd /home/USER/nextapp && PORT=3000 node server.js` untuk melihat error startup yang sebenarnya.
 
 Catatan keamanan: `.env.production` dan `server.js` berada di root aplikasi `nextapp` (di luar `public/`) sehingga tidak disajikan sebagai file statis — jangan memindahkannya ke `public/`.
 

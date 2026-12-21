@@ -78,6 +78,54 @@ jobs:
           rm -rf deploy/public
           cp -R public deploy/public
 
+          # Dereferensi symlink yang tersisa (mis. .next/node_modules/postcss-<hash>)
+          # karena PHP ZipArchive tidak mempertahankan symlink saat ekstrak.
+          deploy_root="$(realpath deploy)"
+          while IFS= read -r -d '' link; do
+            target="$(readlink -f "$link")"
+            if [[ "$target" != "$deploy_root/"* ]]; then
+              echo "Symlink keluar dari bundle: $link -> $target" >&2
+              exit 1
+            fi
+            if [ -d "$target" ]; then
+              rm "$link"
+              cp -a "$target" "$link"
+            elif [ -f "$target" ]; then
+              cp -L --remove-destination "$target" "$link"
+            else
+              echo "Target symlink tidak ditemukan: $link -> $target" >&2
+              exit 1
+            fi
+          done < <(find deploy -type l -print0)
+          if [ -n "$(find deploy -type l -print -quit)" ]; then
+            echo "Masih ada symlink di deploy/:" >&2
+            find deploy -type l >&2
+            exit 1
+          fi
+
+          # Paksa Next standalone bind ke 0.0.0.0. Di cPanel/Passenger, env HOSTNAME
+          # bisa berisi hostname server sehingga server gagal listen -> 503.
+          # Sekaligus set scripts.start package.json bundle ke `node server.js`
+          # (standalone tidak punya CLI `next`, jadi `next start` akan gagal).
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const file = "deploy/server.js";
+          const source = fs.readFileSync(file, "utf8");
+          const needle = "const hostname = process.env.HOSTNAME || '0.0.0.0'";
+          if (source.includes(needle)) {
+            fs.writeFileSync(file, source.replace(needle, "const hostname = '0.0.0.0'"));
+            console.log("server.js: hostname dikunci ke 0.0.0.0");
+          } else {
+            console.warn("server.js: pola hostname tidak ditemukan; set HOSTNAME=0.0.0.0 di cPanel bila perlu");
+          }
+
+          const pkgFile = "deploy/package.json";
+          const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
+          pkg.scripts = { ...(pkg.scripts || {}), start: "node server.js" };
+          fs.writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + "\n");
+          console.log("package.json: scripts.start = node server.js");
+          NODE
+
           # Sentuh tmp/restart.txt agar cPanel Node.js App (Passenger) restart otomatis
           mkdir -p deploy/tmp
           date -u +"restart-%Y%m%d%H%M%S" > deploy/tmp/restart.txt
@@ -122,7 +170,23 @@ jobs:
                   for name in files:
                       full = os.path.join(root, name)
                       zf.write(full, os.path.relpath(full, "deploy"))
-          print("build.zip dibuat")
+
+          with zipfile.ZipFile("build.zip") as zf:
+              entries = set(zf.namelist())
+
+          required = [
+              "server.js",
+              "package.json",
+              "node_modules/next/package.json",
+              "node_modules/react/package.json",
+              "node_modules/react-dom/package.json",
+          ]
+          missing = [entry for entry in required if entry not in entries]
+          if missing:
+              raise SystemExit(f"build.zip tidak lengkap, hilang: {missing}")
+          if not any(entry.startswith(".next/static/") for entry in entries):
+              raise SystemExit("build.zip tidak berisi .next/static")
+          print(f"build.zip dibuat: {len(entries)} file")
           PY
           ls -lh build.zip
 

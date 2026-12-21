@@ -1,3 +1,6 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+# Penting untuk deploy standalone ke cPanel: node_modules tidak memakai symlink
+# (pnpm isolated linker membuat zip kehilangan paket seperti next/react).
+nodeLinker: hoisted
