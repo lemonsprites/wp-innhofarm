@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdBanner } from "@/components/ads/ad-banner";
 import { SectionHeading } from "@/components/section-heading";
-import { contactInfo } from "@/lib/content";
+import { contactInfo, socialMediaUrls } from "@/lib/content";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { HomeAbout } from "./_components/home-about";
@@ -74,6 +74,7 @@ export default function HomePage() {
     description: siteConfig.description,
     slogan: siteConfig.tagline,
     url: siteConfig.url,
+    sameAs: socialMediaUrls,
     logo: {
       "@type": "ImageObject",
       url: `${siteConfig.url}/logo-innhofarm.png`,

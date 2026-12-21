@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
+import { SocialLinks } from "@/components/social-links";
 import { aboutContent, contactInfo } from "@/lib/content";
 import { siteConfig } from "@/lib/site";
 
@@ -47,6 +48,12 @@ export async function SiteFooter() {
             </span>
             <span>{aboutContent.legal.value}</span>
           </p>
+          <div className="mt-6">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+              Media Sosial
+            </p>
+            <SocialLinks variant="footer" className="mt-3" />
+          </div>
         </div>
 
         <nav aria-label="Navigasi footer - jelajahi">

@@ -170,6 +170,7 @@ Panduan konten WordPress (Gutenberg, tanpa Elementor)
 - **Foto kegiatan** (`temp/`, di-.gitignore): dikompresi ke `public/images/` (`kegiatan-pameran.jpg`, `kegiatan-diskusi.jpg`, `kegiatan-tim.jpg`, `kegiatan-produk.jpg`) untuk dekorasi hero & profil, lalu diunggah ke Media Library WordPress dan dipakai di Dokumentasi & Galeri.
 - **Video kegiatan** (2 file MP4 di `temp/`): diunggah ke WordPress dan ditampilkan pada dokumentasi "Dokumentasi Video Kegiatan".
 - **Data resmi** (dari banner): alamat Jl. Utama No. 1, Dusun Citutut, Desa Dewasari, Kec. Cijeungjing, Kab. Ciamis, Jawa Barat; Telepon/WA `0822 1000 6768`; Email `mitrainnhofarmnusantara@gmail.com`; SK Kemenkumham `AHU-0001734.AH.01.12.TAHUN 2026`; koordinat Sekretariat `-7.3252638864620545, 108.38127955742605` (dipakai di `lib/content.ts`, footer, CTA, JSON-LD Organization, dan peta di `/profil` & `/kontak` via `components/location-map.tsx`).
+- **Media sosial resmi** (`socialMedia` di `lib/content.ts`): Instagram [@innhofarm](https://www.instagram.com/innhofarm), YouTube [@mitrainnhofarmnusantara](https://www.youtube.com/@mitrainnhofarmnusantara), Facebook [Yayasan Mitra Innhofarm Nusantara](https://www.facebook.com/61589715986772/). Tautan tampil di footer, halaman `/kontak` (beserta handle), identitas publik, dan `Organization.sameAs` JSON-LD.
 
 ## Google AdSense & monetisasi
 

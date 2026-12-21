@@ -5,6 +5,7 @@ import { CtaBanner } from "@/components/cta-banner";
 import { Reveal } from "@/components/motion/reveal";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
+import { socialMediaUrls } from "@/lib/content";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import {
   kontribusiPreviews,
@@ -70,6 +71,7 @@ export default function KontribusiPage() {
         "@type": "Organization",
         name: siteConfig.name,
         url: siteConfig.url,
+        sameAs: socialMediaUrls,
       },
     },
   });

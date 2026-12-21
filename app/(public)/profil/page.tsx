@@ -6,6 +6,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { PillarCards } from "@/components/pillar-cards";
 import { SectionHeading } from "@/components/section-heading";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
+import { socialMediaUrls } from "@/lib/content";
 import { organizationIdentity } from "@/lib/public-info";
 import { siteConfig } from "@/lib/site";
 import { getAboutPage } from "@/lib/wp";
@@ -37,6 +38,7 @@ export default async function TentangKamiPage() {
         "@type": "Organization",
         name: siteConfig.name,
         url: siteConfig.url,
+        sameAs: socialMediaUrls,
       },
     },
   });

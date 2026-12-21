@@ -4,7 +4,8 @@ import { LocationMap } from "@/components/location-map";
 import { Reveal } from "@/components/motion/reveal";
 import { PublicPageHero } from "@/components/public-page-hero";
 import { SectionHeading } from "@/components/section-heading";
-import { contactInfo } from "@/lib/content";
+import { SocialLinks } from "@/components/social-links";
+import { contactInfo, socialMediaUrls } from "@/lib/content";
 import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import { contactPurposes } from "@/lib/public-info";
 import { siteConfig } from "@/lib/site";
@@ -39,6 +40,7 @@ export default async function KontakPage() {
         "@type": "Organization",
         name: siteConfig.name,
         url: siteConfig.url,
+        sameAs: socialMediaUrls,
         email: contactInfo.email,
         telephone: contactInfo.phoneDisplay,
         address: {
@@ -165,6 +167,24 @@ export default async function KontakPage() {
             >
               Buka Google Maps ↗
             </a>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-sm border border-stone-200 border-t-2 border-t-gold bg-stone-50 p-5 shadow-sm sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">
+                Media Sosial
+              </p>
+              <h2 className="mt-1.5 text-base font-semibold tracking-tight text-stone-900">
+                Ikuti kabar kegiatan kami
+              </h2>
+              <p className="mt-1.5 max-w-xl text-sm leading-6 text-stone-600">
+                Dokumentasi kegiatan, program, dan informasi terbaru juga
+                dibagikan melalui kanal media sosial resmi yayasan.
+              </p>
+            </div>
+            <SocialLinks variant="light" showHandle />
           </div>
         </div>
       </section>

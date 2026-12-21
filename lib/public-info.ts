@@ -7,7 +7,7 @@
  * terverifikasi.
  */
 
-import { aboutContent, contactInfo } from "@/lib/content";
+import { aboutContent, contactInfo, socialMedia } from "@/lib/content";
 
 /** Tanggal pembaruan konten informasi publik statis. */
 export const publicInfoUpdatedAt = "21 Desember 2026";
@@ -142,6 +142,12 @@ export const organizationIdentity: IdentityRow[] = [
   {
     label: "Kontak resmi",
     value: `${contactInfo.phoneDisplay} · ${contactInfo.email}`,
+  },
+  {
+    label: "Media sosial",
+    value: socialMedia
+      .map((item) => `${item.label} ${item.handle}`)
+      .join(" · "),
   },
 ];
 

@@ -87,6 +87,41 @@ export const contactInfo = {
     "https://www.google.com/maps?q=-7.3252638864620545,108.38127955742605&hl=id&z=16&output=embed",
 } as const;
 
+export type SocialPlatform = "instagram" | "youtube" | "facebook";
+
+export interface SocialLink {
+  platform: SocialPlatform;
+  label: string;
+  /** Nama akun yang ditampilkan di halaman Kontak. */
+  handle: string;
+  href: string;
+}
+
+/** Akun media sosial resmi yayasan (URL kanonis tanpa parameter pelacakan). */
+export const socialMedia: SocialLink[] = [
+  {
+    platform: "instagram",
+    label: "Instagram",
+    handle: "@innhofarm",
+    href: "https://www.instagram.com/innhofarm",
+  },
+  {
+    platform: "youtube",
+    label: "YouTube",
+    handle: "@mitrainnhofarmnusantara",
+    href: "https://www.youtube.com/@mitrainnhofarmnusantara",
+  },
+  {
+    platform: "facebook",
+    label: "Facebook",
+    handle: "Yayasan Mitra Innhofarm Nusantara",
+    href: "https://www.facebook.com/61589715986772/",
+  },
+];
+
+/** URL media sosial untuk Organization.sameAs di JSON-LD. */
+export const socialMediaUrls: string[] = socialMedia.map((item) => item.href);
+
 export interface ManagementRole {
   role: string;
   /** Nama pengurus — tampil di kartu bila diisi. */
