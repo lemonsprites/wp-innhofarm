@@ -4,12 +4,12 @@ Terima kasih sudah ingin berkontribusi pada frontend **Innhofarm** (Next.js 16 +
 
 ## 1. Alur kerja Git
 
-- Jangan commit langsung ke `main`. Semua perubahan masuk lewat **Pull Request (PR)** ke `main`.
-- Selalu mulai dari `main` terbaru:
+- Jangan commit langsung ke `master`. Semua perubahan masuk lewat **Pull Request (PR)** ke `master`.
+- Selalu mulai dari `master` terbaru:
 
   ```bash
-  git checkout main
-  git pull origin main
+  git checkout master
+  git pull origin master
   git checkout -b feat/nama-fitur
   ```
 
@@ -85,7 +85,7 @@ Isi variabel di `.env.local` sesuai kebutuhan. Mu-plugin v1.4.0 membatasi REST A
 
 ## 4. Sebelum membuka Pull Request
 
-1. Pastikan branch sudah sinkron dengan `main` dan tidak mengandung perubahan di luar cakupan.
+1. Pastikan branch sudah sinkron dengan `master` dan tidak mengandung perubahan di luar cakupan.
 2. Jalankan:
 
    ```bash
@@ -106,13 +106,13 @@ Isi variabel di `.env.local` sesuai kebutuhan. Mu-plugin v1.4.0 membatasi REST A
    git diff --check
    ```
 
-5. Push branch lalu buka PR ke `main` menggunakan template PR. Isi ringkasan, jenis perubahan, langkah pengujian, bukti (screenshot/log), serta checklist keamanan & WordPress.
+5. Push branch lalu buka PR ke `master` menggunakan template PR. Isi ringkasan, jenis perubahan, langkah pengujian, bukti (screenshot/log), serta checklist keamanan & WordPress.
 
 ## 5. Review, merge, dan deploy
 
 - PR harus melewati workflow **CI** (`pnpm lint` + `pnpm typecheck`).
 - Minimal satu reviewer harus menyetujui sebelum merge; selesaikan komentar review terlebih dahulu.
-- Merge ke `main` akan memicu `.github/workflows/deploy.yml` yang membangun standalone bundle dan mengunggahnya ke cPanel. Pastikan perubahan WordPress (mu-plugin, permalink, env) sudah siap sebelum merge bila diperlukan agar situs tidak menampilkan fitur tanpa backend.
+- Merge ke `master` akan memicu `.github/workflows/deploy.yml` yang membangun standalone bundle dan mengunggahnya ke cPanel. Pastikan perubahan WordPress (mu-plugin, permalink, env) sudah siap sebelum merge bila diperlukan agar situs tidak menampilkan fitur tanpa backend.
 - Setelah deploy, cek cepat halaman utama dan endpoint/route yang berubah. Untuk perubahan konten WordPress, kosongkan cache lewat webhook atau tunggu `cacheLife` bila webhook belum aktif.
 
 ## 6. Melaporkan bug / mengusulkan fitur
