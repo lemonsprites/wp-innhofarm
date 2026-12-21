@@ -1,32 +1,26 @@
 import Link from "next/link";
 import { HoverLift } from "@/components/motion/hover-lift";
 import { Reveal } from "@/components/motion/reveal";
+import { SectionHeading } from "@/components/section-heading";
 import { programs } from "@/lib/content";
 
 /** Fokus & program lembaga (konten statis dari lib/content.ts). */
 export function HomePrograms() {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <Reveal className="flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-            Fokus &amp; Program
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
-            Apa yang kami kerjakan
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-stone-600 sm:text-base">
-            Empat fokus utama kami dalam mendorong pertanian yang lestari,
-            mandiri, dan berkelanjutan.
-          </p>
-        </div>
-        <Link
-          href="/kontak"
-          className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
-        >
-          Diskusikan program →
-        </Link>
-      </Reveal>
+      <SectionHeading
+        eyebrow="Fokus & Program"
+        title="Apa yang kami kerjakan"
+        description="Empat fokus utama kami dalam mendorong pertanian yang lestari, mandiri, dan berkelanjutan."
+        action={
+          <Link
+            href="/program"
+            className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+          >
+            Pelajari program →
+          </Link>
+        }
+      />
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {programs.map((program, index) => (

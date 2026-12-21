@@ -10,7 +10,7 @@ interface PostCardProps {
 
 function PlaceholderArt() {
   return (
-    <div className="flex h-full items-center justify-center bg-gradient-to-br from-emerald-100 via-emerald-50 to-amber-50">
+    <div className="flex h-full items-center justify-center bg-emerald-50">
       <svg
         aria-hidden
         viewBox="0 0 24 24"
@@ -49,7 +49,7 @@ export function PostCard({ post, priority = false }: PostCardProps) {
         )}
 
         {category ? (
-          <span className="absolute left-3 top-3 rounded-sm bg-white/90 px-2.5 py-1 text-[11px] font-medium text-emerald-800 shadow-sm backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-sm border border-stone-200 bg-white px-2.5 py-1 text-[11px] font-medium text-emerald-800 shadow-sm">
             {category.name}
           </span>
         ) : null}

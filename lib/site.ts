@@ -19,10 +19,28 @@ export const siteConfig = {
   nav: [
     { href: "/", label: "Beranda" },
     { href: "/profil", label: "Profil" },
-    { href: "/struktur-kepengurusan", label: "Struktur" },
+    { href: "/program", label: "Program" },
+    { href: "/informasi-publik", label: "Informasi Publik" },
     { href: "/berita", label: "Berita" },
     { href: "/dokumentasi", label: "Dokumentasi" },
     { href: "/galeri", label: "Galeri" },
     { href: "/kontak", label: "Kontak" },
+  ],
+  /** Navigasi sekunder (footer & menu seluler): halaman tata kelola & layanan. */
+  publicInfoNav: [
+    { href: "/informasi-publik", label: "Pusat Informasi Publik" },
+    { href: "/struktur-kepengurusan", label: "Struktur Kepengurusan" },
+    { href: "/informasi-publik/laporan", label: "Laporan & Transparansi" },
+    { href: "/faq", label: "Pertanyaan Umum (FAQ)" },
+    { href: "/pengaduan", label: "Pengaduan & Aspirasi" },
+  ],
+  /** Navigasi footer kolom "Jelajahi". */
+  exploreNav: [
+    { href: "/", label: "Beranda" },
+    { href: "/profil", label: "Profil Lembaga" },
+    { href: "/program", label: "Program & Layanan" },
+    { href: "/berita", label: "Berita" },
+    { href: "/dokumentasi", label: "Dokumentasi" },
+    { href: "/galeri", label: "Galeri" },
   ],
 } as const;

@@ -9,8 +9,10 @@ WordPress tetap menjadi sumber konten (di `WORDPRESS_API_URL`), sementara situs 
 - **Cache Components**: `'use cache'` + `cacheLife()` + `cacheTag()` untuk beranda, daftar berita, detail berita, halaman statis, kategori/tagar, komentar, dan sitemap.
 - **On-demand revalidation** lewat webhook WordPress → `POST /api/revalidate` (dilindungi secret, pakai `revalidateTag(tag, { expire: 0 })`).
 - **Draft Mode preview**: tombol *Preview* di WordPress diarahkan ke `/api/draft?secret=...&id=...&type=post`, banner indikator + tombol keluar.
-- **Landing compro lembaga** `/`: hero, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
-- **Halaman**: `/profil` (route khusus: profil dari WP page + visi/misi/nilai/legalitas + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola), `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + tagar + tombol berbagi + komentar + JSON-LD), `/[slug]` (halaman statis WordPress), `/kontak` (halaman WP slug `kontak` + peta lokasi sekretariat).
+- **Landing compro lembaga** `/`: hero, strip identitas/legalitas, profil singkat + 3 pilar (Lestari, Mandiri, Berkelanjutan), fokus & program, ringkasan keterbukaan informasi publik, berita terbaru, dokumentasi terbaru, preview galeri, CTA.
+- **Halaman profil & tata kelola**: `/profil` (profil dari WP page + visi/misi/nilai/legalitas + data identitas resmi + peta lokasi sekretariat), `/struktur-kepengurusan` (bagan Dewan Pembina, Pengawas, Pengurus Harian, Bidang + prinsip tata kelola + catatan nama pengurus), `/program` (Program & Layanan: cara kerja + 4 fokus program + catatan), `/informasi-publik` (Pusat Informasi Publik: identitas/legalitas, daftar dokumen publik + status, prosedur permohonan informasi + catatan), `/informasi-publik/laporan` (Laporan & Transparansi: prinsip, area pertanggungjawaban, status laporan + catatan), `/faq` (pertanyaan umum dengan accordion + FAQPage JSON-LD), `/pengaduan` (kanal pengaduan & aspirasi + alur + catatan), `/kontak` (route khusus: kartu kontak email/WA/sekretariat, keperluan, peta + catatan kunjungan).
+- **Portal berita**: `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + tagar + tombol berbagi + komentar + JSON-LD), `/[slug]` (halaman statis WordPress lainnya).
+- **Informasi publik di WordPress**: 3 pengumuman (post) ditambahkan via REST API untuk menautkan pusat informasi publik, kanal pengaduan, dan halaman program — masing-masing dengan bagian **Catatan** mengenai data yang masih dalam penyusunan/terbatas.
 - **Dokumentasi**: CPT `dokumentasi` + taksonomi `kategori_dokumentasi` (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Halaman `/dokumentasi`, `/dokumentasi/page/[page]` (paginasi path-based, ISR), `/dokumentasi/[slug]`.
 - **Galeri**: `/galeri` + `/galeri/page/[page]` (ISR) dari Media Library WordPress (`parent=0`) dengan lightbox (client component, keyboard prev/next/Escape).
 - **SEO**: `generateMetadata()` per route (canonical, Open Graph, Twitter Card, keywords dari tagar), `sitemap.ts` (termasuk kategori, tagar, berita, dokumentasi, halaman), `robots.ts`, JSON-LD (Organization lengkap dengan logo/alamat/geo, WebSite, AboutPage, NewsArticle dengan keywords/wordCount/publisher logo, CollectionPage + ItemList, BreadcrumbList, WebPage), gambar Open Graph bawaan `public/og-default.jpg` (1200×630).
@@ -32,8 +34,14 @@ app/
   (public)/
     layout.tsx                    # Header/footer + PreviewBanner (Suspense)
     page.tsx                      # Landing compro (+ _components/)
-    profil/page.tsx               # Profil (+ _components/)
+    profil/page.tsx               # Profil + identitas resmi (+ _components/)
     struktur-kepengurusan/page.tsx # Struktur Kepengurusan (+ _components/org-chart.tsx)
+    program/page.tsx              # Program & Layanan
+    informasi-publik/page.tsx     # Pusat Informasi Publik + daftar dokumen
+    informasi-publik/laporan/page.tsx # Laporan & Transparansi
+    faq/page.tsx                  # Pertanyaan Umum (FAQPage JSON-LD)
+    pengaduan/page.tsx            # Pengaduan & Aspirasi
+    kontak/page.tsx               # Kontak (route khusus + peta lokasi)
     berita/page.tsx               # Portal berita: spotlight + headline + arsip (+ _components/)
     berita/kategori/page.tsx      # Jelajah kategori + tagar
     berita/kategori/[slug]/       # Arsip kategori (+ page/[page])
@@ -57,6 +65,7 @@ components/                       # UI bersama: header/footer, post-card, dokume
   motion/                         # reveal.tsx, hover-lift.tsx, scroll-progress.tsx (client, framer-motion)
   ads/ad-banner.tsx               # Slot iklan AdSense (client, push di browser)
   legal-document.tsx              # Template halaman Kebijakan Privasi & Disclaimer
+  note-box.tsx | section-heading.tsx | public-page-hero.tsx # Komponen bersama halaman informasi publik
 app/favicon.ico                   # favicon (dari temp/favicon)
 app/icon.png                      # ikon 512×512
 app/apple-icon.png                # apple-touch-icon 180×180
@@ -68,7 +77,7 @@ public/ads.txt                    # ads.txt Google AdSense (ganti pub-XXXXXXXXXX
 public/images/                    # foto kegiatan untuk dekorasi hero & profil
 .github/workflows/deploy.yml      # Build standalone + deploy FTP ke cPanel
 lib/
-  site.ts | content.ts | format.ts | json-ld.ts | secrets.ts | ads.ts
+  site.ts | content.ts | public-info.ts | format.ts | json-ld.ts | secrets.ts | ads.ts
   wp/
     client.ts | types.ts | mappers.ts | html.ts | seo.ts | sanitize.ts | preview.ts
     queries/posts.ts | pages.ts | dokumentasi.ts | gallery.ts | categories.ts | tags.ts | comments.ts | entries.ts

@@ -13,8 +13,16 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <PreviewBanner />
       </Suspense>
+      <a
+        href="#konten"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Lewati ke konten utama
+      </a>
       <SiteHeader />
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main id="konten" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+        {children}
+      </main>
       <SiteFooter />
     </>
   );

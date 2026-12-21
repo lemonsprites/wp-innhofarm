@@ -25,6 +25,11 @@ const RESERVED_SLUGS = new Set([
   "home",
   "profil",
   "struktur-kepengurusan",
+  "program",
+  "informasi-publik",
+  "faq",
+  "pengaduan",
+  "kontak",
   "kebijakan-privasi",
   "disclaimer",
 ]);

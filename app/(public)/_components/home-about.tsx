@@ -47,12 +47,20 @@ export async function HomeAbout() {
               </div>
             </dl>
 
-            <Link
-              href="/profil"
-              className="mt-6 inline-flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-100"
-            >
-              Lihat profil lengkap <span aria-hidden>→</span>
-            </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href="/profil"
+                className="inline-flex items-center gap-2 rounded-sm bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
+              >
+                Lihat profil lengkap <span aria-hidden>→</span>
+              </Link>
+              <Link
+                href="/informasi-publik"
+                className="inline-flex items-center gap-2 rounded-sm border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-100"
+              >
+                Identitas &amp; informasi publik
+              </Link>
+            </div>
           </Reveal>
 
           <Reveal delay={0.1}>

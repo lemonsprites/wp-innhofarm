@@ -73,6 +73,7 @@ export const contactInfo = {
   ],
   phoneDisplay: "0822 1000 6768",
   phoneHref: "tel:+6282210006768",
+  whatsappUrl: "https://wa.me/6282210006768",
   email: "mitrainnhofarmnusantara@gmail.com",
   emailHref: "mailto:mitrainnhofarmnusantara@gmail.com",
   /** Koordinat Sekretariat (Google Maps). */

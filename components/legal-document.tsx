@@ -122,6 +122,13 @@ export function LegalDocument({
             className="text-emerald-700 transition-colors hover:text-emerald-900"
           >
             halaman Kontak
+          </Link>{" "}
+          dan{" "}
+          <Link
+            href="/informasi-publik"
+            className="text-emerald-700 transition-colors hover:text-emerald-900"
+          >
+            Pusat Informasi Publik
           </Link>
           .
         </p>

@@ -44,38 +44,41 @@ export default async function BeritaPage(props: PageProps<"/berita">) {
   });
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <header className="border-b border-stone-200 pb-8">
-        <Reveal>
-          <Breadcrumbs
-            items={[{ label: "Beranda", href: "/" }, { label: "Berita" }]}
-          />
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-                Berita
-              </p>
-              <h1 className="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
-                Berita &amp; Kegiatan
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600 sm:text-base">
-                Berita, kegiatan, program, dan cerita terbaru dari Yayasan Mitra
-                Innhofarm Nusantara.
+      <section className="border-b border-stone-200 bg-stone-50">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <Reveal>
+            <Breadcrumbs
+              items={[{ label: "Beranda", href: "/" }, { label: "Berita" }]}
+            />
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                  Berita
+                </p>
+                <h1 className="mt-2 max-w-2xl text-balance text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl">
+                  Berita &amp; Kegiatan
+                </h1>
+                <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-stone-600 sm:text-base">
+                  Berita, kegiatan, program, dan cerita terbaru dari Yayasan Mitra
+                  Innhofarm Nusantara.
+                </p>
+              </div>
+              <p className="hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-stone-400 sm:flex">
+                <span aria-hidden className="h-px w-8 bg-stone-300" />
+                Portal Berita
               </p>
             </div>
-            <p className="hidden items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-stone-400 sm:flex">
-              <span aria-hidden className="h-px w-8 bg-stone-300" />
-              Portal Berita
-            </p>
-          </div>
-        </Reveal>
-      </header>
+          </Reveal>
+        </div>
+      </section>
 
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
       {spotlightPosts.length > 0 ? (
         <section
           aria-label="Sorotan berita"
@@ -138,6 +141,7 @@ export default async function BeritaPage(props: PageProps<"/berita">) {
           />
         </Reveal>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

@@ -35,6 +35,10 @@ export function LocationMap({ className = "" }: { className?: string }) {
                 {lat.toFixed(6)}, {lng.toFixed(6)}
               </span>
             </p>
+            <p className="mt-2 text-xs leading-5 text-stone-500">
+              Kunjungan mohon dikonfirmasi terlebih dahulu melalui kanal
+              kontak resmi.
+            </p>
           </div>
 
           <a

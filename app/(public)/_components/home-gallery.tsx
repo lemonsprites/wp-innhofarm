@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { Reveal } from "@/components/motion/reveal";
+import { SectionHeading } from "@/components/section-heading";
 import { getGalleryImages } from "@/lib/wp";
 
 /** Preview 8 foto terbaru dari Media Library WordPress. */
@@ -10,22 +11,19 @@ export async function HomeGallery() {
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-      <Reveal className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
-            Galeri
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
-            Potret kegiatan kami
-          </h2>
-        </div>
-        <Link
-          href="/galeri"
-          className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
-        >
-          Buka galeri →
-        </Link>
-      </Reveal>
+      <SectionHeading
+        eyebrow="Galeri"
+        title="Potret kegiatan kami"
+        description="Dokumentasi visual kegiatan dan program yang terbuka untuk masyarakat."
+        action={
+          <Link
+            href="/galeri"
+            className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+          >
+            Buka galeri →
+          </Link>
+        }
+      />
 
       <Reveal className="mt-8" delay={0.05}>
         {images.length === 0 ? (

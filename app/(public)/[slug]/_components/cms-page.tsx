@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LocationMap } from "@/components/location-map";
 import { WpContent } from "@/components/wp-content";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
@@ -67,12 +66,6 @@ export async function CmsPage({ params }: { params: Params }) {
       <div className="mt-10">
         <WpContent html={page.contentHtml} />
       </div>
-
-      {page.slug === "kontak" ? (
-        <div className="mt-12">
-          <LocationMap />
-        </div>
-      ) : null}
 
       <div className="mt-12 border-t border-stone-200 pt-6">
         <Link
