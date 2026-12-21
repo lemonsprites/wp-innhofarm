@@ -39,6 +39,7 @@ async function requestDokumentasi(
     return await wpFetch<WpDokumentasiRaw[]>(ENDPOINT, {
       params: { ...params, _embed: 1 },
       preview,
+      auth: true,
     });
   } catch (error) {
     if (
@@ -56,6 +57,7 @@ async function requestDokumentasi(
     return wpFetch<WpDokumentasiRaw[]>(ENDPOINT, {
       params: { ...params, _embed: undefined },
       preview,
+      auth: true,
     });
   }
 }
@@ -137,6 +139,7 @@ export async function getDokumentasiTotalPages(
   try {
     const { total } = await wpFetch<WpDokumentasiRaw[]>(ENDPOINT, {
       params: { per_page: 1, page: 1, _fields: "id" },
+      auth: true,
     });
     return Math.max(1, Math.ceil(total / perPage));
   } catch (error) {

@@ -64,7 +64,7 @@ export async function AgendaArticle({ params }: { params: Params }) {
       : locations.length > 1
         ? { location: locations }
         : {}),
-    ...(agenda.image ? { image: [agenda.image.url] } : {}),
+    ...(agenda.image ? { image: [absoluteUrl(agenda.image.url)] } : {}),
     url: canonicalUrl,
     mainEntityOfPage: {
       "@type": "WebPage",

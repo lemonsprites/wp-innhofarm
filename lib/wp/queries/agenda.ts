@@ -55,6 +55,7 @@ export async function getAllAgenda(): Promise<WpAgenda[]> {
         status: preview ? PREVIEW_STATUSES : undefined,
       },
       preview,
+      auth: true,
     });
     rawItems.push(...first.data);
 
@@ -68,6 +69,7 @@ export async function getAllAgenda(): Promise<WpAgenda[]> {
           status: preview ? PREVIEW_STATUSES : undefined,
         },
         preview,
+        auth: true,
       });
       rawItems.push(...next.data);
     }
@@ -126,6 +128,7 @@ export async function getAgendaBySlug(slug: string): Promise<WpAgenda | null> {
         status: preview ? PREVIEW_STATUSES : undefined,
       },
       preview,
+      auth: true,
     });
     const raw = data[0];
     return raw ? mapWpAgenda(raw) : null;
@@ -169,6 +172,7 @@ export async function getAgendaEntries(): Promise<WpSitemapEntry[]> {
         order: "desc",
         _fields: "slug,modified,modified_gmt",
       },
+      auth: true,
     });
     entries.push(...first.data.map(toEntry));
 
@@ -184,6 +188,7 @@ export async function getAgendaEntries(): Promise<WpSitemapEntry[]> {
           order: "desc",
           _fields: "slug,modified,modified_gmt",
         },
+        auth: true,
       });
       entries.push(...next.data.map(toEntry));
     }

@@ -46,6 +46,7 @@ export async function getVideoList(
           status: preview ? PREVIEW_STATUSES : undefined,
         },
         preview,
+        auth: true,
       },
     );
 
@@ -91,6 +92,7 @@ export async function getAllVideos(): Promise<WpVideo[]> {
         status: preview ? PREVIEW_STATUSES : undefined,
       },
       preview,
+      auth: true,
     });
     rawItems.push(...first.data);
 
@@ -104,6 +106,7 @@ export async function getAllVideos(): Promise<WpVideo[]> {
           status: preview ? PREVIEW_STATUSES : undefined,
         },
         preview,
+        auth: true,
       });
       rawItems.push(...next.data);
     }
@@ -132,6 +135,7 @@ export async function getVideoTotalPages(
   try {
     const { total } = await wpFetch<WpVideoRaw[]>(ENDPOINT, {
       params: { per_page: 1, page: 1, _fields: "id" },
+      auth: true,
     });
     return Math.max(1, Math.ceil(total / perPage));
   } catch (error) {
@@ -161,6 +165,7 @@ export async function getVideoBySlug(slug: string): Promise<WpVideo | null> {
         status: preview ? PREVIEW_STATUSES : undefined,
       },
       preview,
+      auth: true,
     });
     const raw = data[0];
     return raw ? mapWpVideo(raw) : null;
@@ -204,6 +209,7 @@ export async function getVideoEntries(): Promise<WpSitemapEntry[]> {
         order: "desc",
         _fields: "slug,modified,modified_gmt",
       },
+      auth: true,
     });
     entries.push(...first.data.map(toEntry));
 
@@ -219,6 +225,7 @@ export async function getVideoEntries(): Promise<WpSitemapEntry[]> {
           order: "desc",
           _fields: "slug,modified,modified_gmt",
         },
+        auth: true,
       });
       entries.push(...next.data.map(toEntry));
     }

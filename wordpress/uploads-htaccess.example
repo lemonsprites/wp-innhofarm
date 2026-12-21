@@ -1,0 +1,33 @@
+# Contoh proteksi .htaccess untuk wp-content/uploads WordPress.
+# Salin/timpa ke wp-content/uploads/.htaccess lewat cPanel File Manager.
+#
+# - Menolak akses langsung/hotlink media dari luar situs resmi.
+# - Mengizinkan request dari proxy media Next.js (Referer situs publik) dan
+#   dari WordPress Admin (Referer cms.innhofarm.org / localhost).
+# - Tetap nonaktifkan directory listing.
+#
+# Catatan: perlindungan ini best-effort. Pengunjung yang bisa melihat media
+# di halaman tetap bisa menyimpan file lewat DevTools/jaringan; lapisan utama
+# ada di proxy /media Next.js + pembatasan REST API di mu-plugin.
+
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Izinkan Referer dari situs publik, CMS (admin/preview), dan localhost.
+  RewriteCond %{HTTP_REFERER} !^https?://(www\.)?innhofarm\.org/ [NC]
+  RewriteCond %{HTTP_REFERER} !^https?://cms\.innhofarm\.org/ [NC]
+  RewriteCond %{HTTP_REFERER} !^http://localhost(:[0-9]+)?/ [NC]
+  RewriteCond %{HTTP_REFERER} !^http://127\.0\.0\.1(:[0-9]+)?/ [NC]
+
+  # Blokir akses langsung/hotlink file media.
+  RewriteRule \.(avif|gif|jpe?g|png|webp|mp4|m4v|webm|ogv|mov|mp3|ogg|wav|pdf)$ - [F,NC,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>

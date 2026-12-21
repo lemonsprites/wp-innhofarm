@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { VideoThumbnail } from "@/components/video-thumbnail";
 import {
   getVideoEmbedUrl,
   getVideoProvider,
-  getVideoThumbnail,
+  hasVideoThumbnail,
 } from "@/lib/video";
 import type { WpVideo } from "@/lib/wp";
 
@@ -32,7 +32,7 @@ export function VideoFrame({
   const [playing, setPlaying] = useState(false);
 
   const provider = getVideoProvider(video.videoUrl);
-  const thumbnail = getVideoThumbnail(video);
+  const showThumbnail = hasVideoThumbnail(video);
   const embedUrl = getVideoEmbedUrl(video.videoUrl);
   const frameAspect =
     aspect ?? (video.aspect === "landscape" ? "landscape" : "vertical");
@@ -69,6 +69,9 @@ export function VideoFrame({
             controls
             autoPlay
             playsInline
+            controlsList="nodownload noremoteplayback"
+            disablePictureInPicture
+            onContextMenu={(event) => event.preventDefault()}
             className="absolute inset-0 h-full w-full bg-black object-contain"
           />
           <button
@@ -83,11 +86,10 @@ export function VideoFrame({
         </>
       ) : (
         <>
-          {thumbnail ? (
-            <Image
-              src={thumbnail}
+          {showThumbnail ? (
+            <VideoThumbnail
+              video={video}
               alt={video.image?.alt ?? video.title}
-              fill
               priority={priority}
               sizes={sizes}
               className="object-cover"

@@ -53,7 +53,7 @@ export async function PostArticle({ params }: { params: Params }) {
       ? [
           {
             "@type": "ImageObject",
-            url: post.image.url,
+            url: absoluteUrl(post.image.url),
             ...(post.image.width && post.image.height
               ? { width: post.image.width, height: post.image.height }
               : {}),

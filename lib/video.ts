@@ -103,6 +103,16 @@ export function getVideoThumbnail(
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
 
+/**
+ * Apakah video punya visual cover: featured image, thumbnail YouTube, atau
+ * frame otomatis dari file video (MP4/WebM) yang di-host WordPress.
+ */
+export function hasVideoThumbnail(
+  video: Pick<WpVideo, "image" | "videoUrl">,
+): boolean {
+  return Boolean(getVideoThumbnail(video)) || getVideoProvider(video.videoUrl) === "file";
+}
+
 /** Konversi durasi "mm:ss" / "hh:mm:ss" ke format ISO 8601 untuk JSON-LD. */
 export function durationToIso(duration: string | null | undefined): string | null {
   if (!duration) return null;

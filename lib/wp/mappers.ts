@@ -1,5 +1,6 @@
 import { getWpBaseUrl } from "./client";
 import { decodeHtmlEntities, rewriteInternalLinks, stripHtml } from "./html";
+import { rewriteWpMediaUrls, toMediaProxyUrl } from "./media";
 import { sanitizeWpHtml } from "./sanitize";
 import type {
   AgendaMode,
@@ -38,7 +39,7 @@ export function wpDateToIso(dateGmt: string | undefined, fallback: string): stri
 function mapImage(media: WpMediaRaw | undefined, fallbackAlt: string): WpImage | null {
   if (!media?.source_url) return null;
   return {
-    url: media.source_url,
+    url: toMediaProxyUrl(media.source_url) ?? media.source_url,
     alt: media.alt_text?.trim() || fallbackAlt,
     width: media.media_details?.width,
     height: media.media_details?.height,
@@ -66,7 +67,8 @@ function mapTerms(
 
 function mapYoast(y: WpYoastHead | undefined): WpSeo | null {
   if (!y) return null;
-  const image = y.og_image?.find((item) => item.url)?.url;
+  const image =
+    toMediaProxyUrl(y.og_image?.find((item) => item.url)?.url) ?? undefined;
   const description = y.description ?? y.og_description;
   if (!y.title && !description && !image && !y.canonical) return null;
   return {
@@ -87,7 +89,10 @@ function mapContentBase(raw: WpPostRaw) {
   // 'use cache' milik queries) sehingga konten yang tersimpan sudah aman.
   const contentHtml = sanitizeWpHtml(
     rewriteInternalLinks(
-      raw.content?.rendered ?? raw.content?.raw ?? "",
+      rewriteWpMediaUrls(
+        raw.content?.rendered ?? raw.content?.raw ?? "",
+        getWpBaseUrl(),
+      ),
       getWpBaseUrl(),
     ),
   );
@@ -309,7 +314,8 @@ export function mapWpVideo(raw: WpVideoRaw): WpVideo {
     try {
       const parsed = new URL(meta.video_url.trim());
       if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-        videoUrl = parsed.toString();
+        const normalized = parsed.toString();
+        videoUrl = toMediaProxyUrl(normalized) ?? normalized;
       }
     } catch {
       // URL video tidak valid
@@ -335,7 +341,7 @@ export function mapWpVideo(raw: WpVideoRaw): WpVideo {
 export function mapWpGalleryImage(raw: WpMediaRaw): WpGalleryImage {
   const sizes = raw.media_details?.sizes;
   const preferred = sizes?.large ?? sizes?.full;
-  const url = preferred?.source_url ?? raw.source_url;
+  const url = toMediaProxyUrl(preferred?.source_url ?? raw.source_url) ?? raw.source_url;
   const title = stripHtml(raw.title?.rendered ?? "");
 
   return {

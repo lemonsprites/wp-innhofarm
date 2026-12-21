@@ -89,6 +89,10 @@ function FileReelMedia({
       playsInline
       muted={muted}
       preload="auto"
+      controls={false}
+      controlsList="nodownload noremoteplayback"
+      disablePictureInPicture
+      onContextMenu={(event) => event.preventDefault()}
       className={`absolute inset-0 z-[1] h-full w-full bg-black ${
         video.aspect === "landscape" ? "object-contain" : "object-cover"
       }`}
@@ -514,13 +518,6 @@ function ReelSlide({
           </div>
         </div>
 
-        {index === 0 && active ? (
-          <div className="pointer-events-none absolute inset-x-0 top-16 z-20 flex justify-center px-4">
-            <span className="rounded-full bg-emerald-950/75 px-3 py-1 text-[11px] font-medium text-emerald-50">
-              Scroll untuk video berikutnya ↓
-            </span>
-          </div>
-        ) : null}
       </div>
     </section>
   );
@@ -573,6 +570,15 @@ export function ReelsFeed({ videos }: ReelsFeedProps) {
   const activeIndexRef = useRef(0);
   const appendingRef = useRef(false);
   const nextCycleRef = useRef(getInitialCycleCount(videos.length));
+
+  useEffect(() => {
+    document.documentElement.classList.add("reels-mode");
+    document.body.classList.add("reels-mode");
+    return () => {
+      document.documentElement.classList.remove("reels-mode");
+      document.body.classList.remove("reels-mode");
+    };
+  }, []);
 
   const handleScroll = useCallback(() => {
     const element = containerRef.current;
@@ -630,7 +636,7 @@ export function ReelsFeed({ videos }: ReelsFeedProps) {
         onScroll={handleScroll}
         tabIndex={0}
         aria-label="Feed Reels & Story — scroll untuk video berikutnya"
-        className="h-[calc(100dvh-72px)] snap-y snap-mandatory overflow-y-auto overscroll-y-contain bg-emerald-950 focus:outline-none sm:h-[calc(100dvh-108px)]"
+        className="scrollbar-hidden h-[calc(100dvh-72px)] snap-y snap-mandatory overflow-y-auto overscroll-y-contain bg-emerald-950 focus:outline-none sm:h-[calc(100dvh-108px)]"
       >
         {slides.map((slide, index) => (
           <ReelSlide

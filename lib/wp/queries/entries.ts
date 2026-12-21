@@ -32,6 +32,7 @@ export async function collectSitemapEntries(
         order: "desc",
         _fields: fields,
       },
+      auth: true,
     });
     entries.push(...first.data.map(toEntry));
 
@@ -45,6 +46,7 @@ export async function collectSitemapEntries(
           order: "desc",
           _fields: fields,
         },
+        auth: true,
       });
       entries.push(...next.data.map(toEntry));
     }

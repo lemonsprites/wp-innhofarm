@@ -57,6 +57,7 @@ export function WpContent({
               width={parsedWidth}
               height={parsedHeight}
               sizes={sizes ?? "(min-width: 1024px) 768px, 100vw"}
+              draggable={false}
               className={withImageClasses(classNameAttr)}
             />
           );
@@ -69,8 +70,38 @@ export function WpContent({
           alt,
           loading: "lazy",
           decoding: "async",
+          draggable: false,
           className: withImageClasses(classNameAttr),
         });
+      }
+
+      if (domNode.name === "video") {
+        const {
+          src,
+          poster,
+          class: classNameAttr,
+          width,
+          height,
+          preload,
+        } = domNode.attribs;
+        const children = domToReact(domNode.children as DOMNode[], options);
+
+        return (
+          <video
+            src={src}
+            poster={poster}
+            width={width}
+            height={height}
+            controls
+            controlsList="nodownload noremoteplayback"
+            disablePictureInPicture
+            preload={preload ?? "metadata"}
+            playsInline
+            className={classNameAttr}
+          >
+            {children}
+          </video>
+        );
       }
 
       if (domNode.name === "a") {

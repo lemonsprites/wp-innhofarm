@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Innhofarm Headless Bridge
  * Description: Jembatan WordPress -> Next.js: webhook revalidasi on-demand, tautan Draft Mode untuk preview, dan hardening dasar.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: Yayasan Mitra Innhofarm Nusantara
  * License: GPL-2.0-or-later
  *
@@ -820,23 +820,40 @@ add_filter(
 	}
 );
 
-/* Sembunyikan enumerasi user via REST dari pengunjung anonim. */
+/*
+ * Batasi REST API konten & media hanya untuk permintaan terautentikasi.
+ * Frontend Next.js memakai Application Password (auth: true di lib/wp/queries),
+ * sedangkan pengunjung anonim tidak bisa mengambil JSON mentah dokumentasi,
+ * video, postingan, halaman, maupun daftar media WordPress.
+ */
 add_filter(
-	'rest_pre_dispatch',
-	function ($result, $server, $request) {
-		if (is_wp_error($result)) {
-			return $result;
-		}
-		if (is_user_logged_in()) {
-			return $result;
-		}
-		$route = $request instanceof WP_REST_Request ? $request->get_route() : '';
-		if (strpos($route, '/wp/v2/users') === 0) {
-			return new WP_Error(
-				'rest_user_cannot_view',
-				'Akses ke daftar pengguna ditolak.',
-				array('status' => 401)
-			);
+        'rest_pre_dispatch',
+        function ($result, $server, $request) {
+                if (is_wp_error($result)) {
+                        return $result;
+                }
+                if (is_user_logged_in()) {
+                        return $result;
+                }
+                $route = $request instanceof WP_REST_Request ? $request->get_route() : '';
+                $protected_prefixes = array(
+                        '/wp/v2/posts',
+                        '/wp/v2/pages',
+                        '/wp/v2/media',
+                        '/wp/v2/dokumentasi',
+                        '/wp/v2/agenda',
+                        '/wp/v2/video',
+                        '/wp/v2/users',
+                        '/wp/v2/search',
+                );
+                foreach ($protected_prefixes as $prefix) {
+                        if ($route === $prefix || strpos($route, $prefix . '/') === 0) {
+                                return new WP_Error(
+                                        'rest_content_protected',
+                                        'Akses konten dan media dibatasi. Silakan gunakan situs resmi.',
+                                        array('status' => 401)
+                                );
+                        }
 		}
 		return $result;
 	},
