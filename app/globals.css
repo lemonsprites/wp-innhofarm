@@ -72,6 +72,60 @@ html {
   color: #222222;
 }
 
+/* Perlindungan media & dokumentasi (best-effort di sisi browser). */
+img,
+video,
+picture,
+canvas {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+[data-protected-content] {
+  -webkit-touch-callout: none;
+}
+
+[data-protected-content] img,
+[data-protected-content] video {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Sembunyikan scrollbar di dalam feed Reels. */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Mode Reels memakai scroll internal; kunci scroll halaman agar scrollbar
+   halaman tidak ikut terlihat. */
+html.reels-mode,
+body.reels-mode {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html.reels-mode .site-scroll-progress {
+  display: none;
+}
+
+body.reels-mode {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.reels-mode::-webkit-scrollbar,
+body.reels-mode::-webkit-scrollbar {
+  display: none;
+}
+
+
 :focus-visible {
   outline: 2px solid #1e7042;
   outline-offset: 2px;

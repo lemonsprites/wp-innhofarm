@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { WpContent } from "@/components/wp-content";
 import { formatDate, readingTime } from "@/lib/format";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { absoluteUrl, serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { getDokumentasiBySlug } from "@/lib/wp";
 
@@ -21,7 +21,7 @@ export async function DokumentasiArticle({ params }: { params: Params }) {
     description: item.excerpt || undefined,
     datePublished: item.date,
     dateModified: item.modified,
-    image: item.image ? [item.image.url] : undefined,
+    image: item.image ? [absoluteUrl(item.image.url)] : undefined,
     articleSection: item.categories[0]?.name,
     publisher: { "@type": "Organization", name: siteConfig.name },
     mainEntityOfPage: {
@@ -31,7 +31,10 @@ export async function DokumentasiArticle({ params }: { params: Params }) {
   };
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+    <article
+      data-protected-content
+      className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 lg:px-8"
+    >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

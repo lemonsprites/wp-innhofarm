@@ -32,7 +32,8 @@ export async function VideoArticle({ params }: { params: Params }) {
   const thumbnail =
     getVideoThumbnail(video) ?? absoluteUrl(siteConfig.ogImage.path);
   const duration = durationToIso(video.duration);
-  const contentUrl = provider === "file" ? video.videoUrl : null;
+  const contentUrl =
+    provider === "file" && video.videoUrl ? absoluteUrl(video.videoUrl) : null;
 
   const videoJsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -45,7 +46,7 @@ export async function VideoArticle({ params }: { params: Params }) {
     ...(embedUrl ? { embedUrl } : {}),
     ...(contentUrl ? { contentUrl } : {}),
     ...(provider === "other" && video.videoUrl
-      ? { sameAs: [video.videoUrl] }
+      ? { sameAs: [absoluteUrl(video.videoUrl)] }
       : {}),
     url: canonicalUrl,
     mainEntityOfPage: {

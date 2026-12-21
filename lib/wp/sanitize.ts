@@ -20,7 +20,7 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedAttributes: {
     // class/style dipertahankan agar blok Gutenberg tetap tampil wajar.
     "*": ["class", "id", "title", "role", "style", "aria-*", "data-*"],
-    a: ["href", "name", "target", "rel", "download"],
+    a: ["href", "name", "target", "rel"],
     img: ["src", "srcset", "sizes", "alt", "width", "height", "loading", "decoding"],
     iframe: [
       "src",

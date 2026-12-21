@@ -27,6 +27,7 @@ export async function getPageBySlug(slug: string): Promise<WpPage | null> {
       status: preview ? PREVIEW_STATUSES : undefined,
     },
     preview,
+    auth: true,
   });
 
   const raw = data[0];

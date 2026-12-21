@@ -38,7 +38,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-Isi variabel di `.env.local` sesuai kebutuhan. Untuk sekadar melihat halaman publik, `WORDPRESS_API_URL` ke WordPress publik sudah cukup; Draft Mode, profil penulis, dan komentar membutuhkan Application Password WordPress. Penjelasan lengkap setiap env ada di bagian **Setup** pada [`README.md`](./README.md).
+Isi variabel di `.env.local` sesuai kebutuhan. Mu-plugin v1.4.0 membatasi REST API konten/media untuk pengunjung anonim, jadi semua query Next.js (berita, halaman, dokumentasi, agenda, video, galeri, penulis) membutuhkan `WORDPRESS_AUTH_USER` + `WORDPRESS_AUTH_PASSWORD` (Application Password WordPress) agar data tampil. Penjelasan lengkap setiap env ada di bagian **Setup** pada [`README.md`](./README.md).
 
 > Di lingkungan sandbox yang memakai NAT64, bila fetch ke WordPress sering timeout, jalankan perintah Node dengan `NODE_OPTIONS="--no-network-family-autoselection"`.
 
@@ -60,7 +60,9 @@ Isi variabel di `.env.local` sesuai kebutuhan. Untuk sekadar melihat halaman pub
   - Tambah tipe di `lib/wp/types.ts`.
   - Tambah mapper di `lib/wp/mappers.ts`.
   - Tambah query di `lib/wp/queries/*.ts` dengan `'use cache'`, `cacheLife(...)`, dan `cacheTag(...)`.
-  - Semua request WP harus lewat `wpFetch` di `lib/wp/client.ts` agar retry/timeout/auth konsisten.
+  - Semua request WP harus lewat `wpFetch` di `lib/wp/client.ts` agar retry/timeout/auth konsisten. Endpoint konten/media yang dilindungi mu-plugin (`posts`, `pages`, `media`, `dokumentasi`, `agenda`, `video`, `users`) wajib memakai `auth: true`.
+  - URL media dari WordPress diproses lewat `toMediaProxyUrl` / `rewriteWpMediaUrls` di `lib/wp/media.ts` agar menjadi path proxy `/media/...`; jangan render URL `cms.innhofarm.org/wp-content/uploads/...` langsung di halaman.
+  - Proxy media ada di `app/media/[...path]/route.ts` (mendukung Range video, validasi ekstensi/content-type, tolak navigasi langsung & hotlink). Perlindungan browser ada di `components/media-protection.tsx`; halaman dokumentasi ditandai `data-protected-content`, dan video memakai `controlsList="nodownload noremoteplayback"`.
   - Jika menambah tag cache baru, daftarkan invalidasi webhook-nya di `app/api/revalidate/route.ts` dan (bila perlu) hook di `wordpress/mu-plugins/innhofarm-headless.php`.
   - Preview/draft: perbarui `lib/wp/preview.ts` dan `app/api/draft/route.ts`.
   - SEO: perbarui `lib/wp/seo.ts`, `lib/json-ld.ts`, dan `app/sitemap.ts` bila menambah jenis konten/route.
@@ -75,8 +77,10 @@ Isi variabel di `.env.local` sesuai kebutuhan. Untuk sekadar melihat halaman pub
   - Sanitasi HTML hanya untuk konten WordPress tepercaya; jangan melemahkan `sanitize-html` tanpa diskusi.
   - Jika menemukan secret yang bocor di riwayat git, segera rotasi nilai di server/WordPress/GitHub Secrets dan laporkan di PR/issue tanpa menyalin nilainya.
 - **WordPress (mu-plugin)**:
-  - Perubahan CPT, meta box, webhook, atau preview ada di `wordpress/mu-plugins/innhofarm-headless.php`.
+  - Perubahan CPT, meta box, webhook, preview, atau pembatasan REST ada di `wordpress/mu-plugins/innhofarm-headless.php`.
   - Naikkan versi di header file mu-plugin, catat perubahan di PR, dan ingat bahwa reviewer/pemilik repo harus mengunggah ulang file ke `wp-content/mu-plugins/` serta membuka **Settings → Permalinks → Save**.
+  - Bila mengubah endpoint yang dilindungi, pastikan semua query Next.js yang memanggilnya memakai Application Password (`auth: true`) agar tidak terkena 401.
+  - Proteksi uploads WordPress tersedia di `wordpress/uploads-htaccess.example` (disalin manual ke `wp-content/uploads/.htaccess`); ini best-effort dan bukan pengganti kontrol akses server.
   - Uji endpoint REST yang relevan (`/wp-json/wp/v2/<cpt>`) setelah perubahan.
 
 ## 4. Sebelum membuka Pull Request

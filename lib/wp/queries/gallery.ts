@@ -42,6 +42,7 @@ export async function getGalleryImages(
         orderby: "date",
         order: "desc",
       },
+      auth: true,
     });
 
     return {
@@ -79,6 +80,7 @@ export async function getGalleryTotalPages(
         parent: 0,
         _fields: "id",
       },
+      auth: true,
     });
     return Math.max(1, Math.ceil(total / perPage));
   } catch (error) {

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/section-heading";
-import { getVideoThumbnail } from "@/lib/video";
+import { VideoThumbnail } from "@/components/video-thumbnail";
+import { hasVideoThumbnail } from "@/lib/video";
 import { getVideoList } from "@/lib/wp";
 
 /** Strip Reels/Story vertikal ringkas di beranda (maks. 3, tersembunyi bila kosong). */
@@ -37,7 +37,7 @@ export async function HomeVideo() {
 
         <div className="mt-6 flex flex-wrap justify-center gap-3 sm:gap-4">
           {items.map((video) => {
-            const thumbnail = getVideoThumbnail(video);
+            const showThumbnail = hasVideoThumbnail(video);
             return (
               <Link
                 key={video.id}
@@ -46,12 +46,11 @@ export async function HomeVideo() {
                 className="group relative w-36 shrink-0 overflow-hidden rounded-sm bg-emerald-950 shadow-sm transition-transform duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:w-44"
               >
                 <div className="relative aspect-[9/16]">
-                  {thumbnail ? (
-                    <Image
-                      src={thumbnail}
+                  {showThumbnail ? (
+                    <VideoThumbnail
+                      video={video}
                       alt={video.image?.alt ?? video.title}
-                      fill
-                      sizes="176px"
+                      sizes="(min-width: 640px) 176px, 144px"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
