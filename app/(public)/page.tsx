@@ -6,6 +6,7 @@ import { contactInfo, socialMediaUrls } from "@/lib/content";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { HomeAbout } from "./_components/home-about";
+import { HomeAgenda } from "./_components/home-agenda";
 import { HomeCta } from "./_components/home-cta";
 import { HomeKontribusi } from "./_components/home-kontribusi";
 import { HomeDokumentasi } from "./_components/home-dokumentasi";
@@ -148,6 +149,7 @@ export default function HomePage() {
       <HomeHero />
       <HomeAbout />
       <HomePrograms />
+      <HomeAgenda />
       <HomePublicInfo />
       <HomeKontribusi />
 

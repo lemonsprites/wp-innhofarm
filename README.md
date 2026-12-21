@@ -16,7 +16,7 @@ WordPress tetap menjadi sumber konten (di `WORDPRESS_API_URL`), sementara situs 
 - **Portal berita**: `/berita` (**landing portal berita**: slideshow sorotan headline, headline pendamping, arsip berita + paginasi), `/berita/kategori` (jelajah semua kategori + tagar), `/berita/kategori/[slug]` & `/berita/tag/[slug]` (arsip taksonomi + paginasi `/page/[page]`), `/berita/[slug]` (detail + **byline penulis** + **kotak profil penulis** + tagar + tombol berbagi + **berita terkait** berbobot kategori/tagar + komentar + JSON-LD Person), `/[slug]` (halaman statis WordPress lainnya).
 - **Profil penulis**: `/penulis` (daftar tim penulis) dan `/penulis/[slug]` (+ `/penulis/[slug]/page/[page]`) menampilkan avatar, bio (Biographical Info WordPress), jumlah berita, serta seluruh berita penulis. Byline di artikel dan kartu berita menaut ke halaman profil penulis. Data penulis diambil dari user WordPress role Administrator/Editor/Author memakai Application Password server-side; endpoint `wp/v2/users` tetap diblokir untuk pengunjung anonim.
 - **Informasi publik di WordPress**: 3 pengumuman (post) ditambahkan via REST API untuk menautkan pusat informasi publik, kanal pengaduan, dan halaman program.
-- **Dokumentasi**: CPT `dokumentasi` + taksonomi `kategori_dokumentasi` (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Halaman `/dokumentasi`, `/dokumentasi/page/[page]` (paginasi path-based, ISR), `/dokumentasi/[slug]`.
+- **Agenda**: CPT `agenda` yang dikelola dari **WP Admin → Agenda** (didaftarkan mu-plugin, tanpa plugin pihak ketiga). Field: judul, konten Gutenberg, excerpt, featured image, **Tanggal mulai**, **Tanggal selesai** (opsional), **Waktu**, **Lokasi**, **Alamat**, **Mode** (Offline/Online/Hibrida), dan **Tautan pendaftaran/informasi**. Halaman `/agenda` menampilkan agenda mendatang (terdekat lebih dulu) + arsip agenda selesai; detail di `/agenda/[slug]` dengan JSON-LD `Event`; agenda mendatang (maks. 3) otomatis tampil di section beranda.
 - **Galeri**: `/galeri` + `/galeri/page/[page]` (ISR) dari Media Library WordPress (`parent=0`) dengan lightbox (client component, keyboard prev/next/Escape).
 - **SEO**: `generateMetadata()` per route (canonical, Open Graph, Twitter Card, keywords dari tagar), `sitemap.ts` (termasuk kategori, tagar, berita, dokumentasi, halaman), `robots.ts`, JSON-LD (Organization lengkap dengan logo/alamat/geo, WebSite, AboutPage, NewsArticle dengan keywords/wordCount/publisher logo, CollectionPage + ItemList, BreadcrumbList, WebPage), gambar Open Graph bawaan `public/og-innhofarm.jpg` (1200×630, baseline JPEG dengan logo + foto kegiatan) yang otomatis dipakai semua halaman (fallback untuk berita/dokumentasi tanpa gambar).
 - **Berbagi berita**: tombol WhatsApp, Facebook, X, Telegram, LinkedIn, dan salin tautan (`components/share-buttons.tsx`) di halaman detail berita.
@@ -46,6 +46,7 @@ app/
     faq/page.tsx                  # Pertanyaan Umum (FAQPage JSON-LD)
     pengaduan/page.tsx            # Pengaduan & Aspirasi
     kontak/page.tsx               # Kontak (route khusus + peta lokasi)
+    agenda/page.tsx               # Agenda: mendatang + arsip (+ [slug]/_components/agenda-article.tsx)
     berita/page.tsx               # Portal berita: spotlight + headline + arsip (+ _components/)
     berita/kategori/page.tsx      # Jelajah kategori + tagar
     berita/kategori/[slug]/       # Arsip kategori (+ page/[page])
@@ -109,8 +110,8 @@ temp/                             # bahan mentah foto/video (di-.gitignore)
    | `NEXT_PUBLIC_ADSENSE_SLOT_BERANDA` / `_BERITA` / `_ARTIKEL` / `_ARSIP` | Slot ID unit iklan (angka). Kosong = slot tidak dirender |
 
 2. **WordPress**:
-   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, webhook attachment, term `post_tag` dengan slug, webhook komentar, dan webhook perubahan profil penulis).
-   - Setelah menimpa mu-plugin, buka **Settings → Permalinks → Save** sekali agar rewrite CPT aktif. Di WP Admin akan muncul menu **Dokumentasi**.
+   - Salin `wordpress/mu-plugins/innhofarm-headless.php` ke `wp-content/mu-plugins/` (**upload ulang/timpa** bila sudah pernah memasang versi lama — versi terbaru mendaftarkan CPT `dokumentasi` + taksonomi `kategori_dokumentasi`, CPT `agenda` beserta meta box **Detail Agenda**, webhook attachment, term `post_tag` dengan slug, webhook komentar, dan webhook perubahan profil penulis).
+   - Setelah menimpa mu-plugin, buka **Settings → Permalinks → Save** sekali agar rewrite CPT aktif. Di WP Admin akan muncul menu **Dokumentasi** dan **Agenda**.
    - Tambahkan konstanta di `wp-config.php`:
 
      ```php
@@ -157,6 +158,7 @@ Panduan konten WordPress (Gutenberg, tanpa Elementor)
 - **Komentar** → moderasi di WP Admin → **Comments**: komentar dari formulir situs masuk berstatus *Pending* (`hold`), tampil setelah disetujui (*Approve*). Cache komentar 1 menit + webhook mu-plugin untuk invalidasi instan.
 - **Halaman statis** → menu **Pages**: slug menentukan URL `/{slug}` (mis. `kontak` untuk `/kontak`).
 - **Dokumentasi** → menu **Dokumentasi** (CPT dari mu-plugin): judul, konten Gutenberg, excerpt, **Featured image**, **Kategori Dokumentasi**. Tampil di `/dokumentasi` dan `/dokumentasi/{slug}`.
+- **Agenda** → menu **Agenda** di WP Admin (CPT dari mu-plugin): judul, konten Gutenberg, excerpt, **Featured image**, lalu isi meta box **Detail Agenda** — Tanggal mulai (wajib), Tanggal selesai (opsional), Waktu, Lokasi, Alamat/keterangan lokasi, Mode kegiatan, dan Tautan pendaftaran/informasi. Agenda mendatang tampil di `/agenda` dan section beranda; detail di `/agenda/{slug}`. Agenda selesai otomatis masuk arsip **Agenda sebelumnya**.
 - **Galeri** → **Media Library**: unggah foto langsung di Media Library (jangan disisipkan ke post/page/dokumentasi; galeri mengambil attachment dengan `parent=0`). Isi **Alt Text** & **Caption**; urut otomatis terbaru. Tampil di `/galeri`.
 - **Profil** → buat Page slug `profil` (fallback: `tentang-kami` / `about`) untuk konten profil lengkap di `/profil`. Visi, misi, nilai (Lestari/Mandiri/Berkelanjutan), dan legalitas dikelola di `lib/content.ts`.
 - **Struktur Kepengurusan** → halaman `/struktur-kepengurusan` (nav "Struktur"). Susunan peran (Dewan Pembina, Dewan Pengawas, Ketua/Sekretaris/Bendahara, Bidang) dan prinsip tata kelola dikelola di `lib/content.ts` (`managementStructure`, `managementPrinciples`); isi properti `name` pada tiap peran bila nama pengurus ingin ditampilkan.
@@ -195,12 +197,13 @@ Dengan `cacheComponents: true`, caching bersifat opt-in:
   - tag `posts` → daftar berita, portal berita, beranda, sitemap; `post-{slug}` → detail berita;
   - tag `pages`, `page-{slug}` → halaman statis & profil;
   - tag `dokumentasi`, `dokumentasi-{slug}` → daftar & detail dokumentasi;
+  - tag `agenda`, `agenda-{slug}` → daftar, beranda, detail, & sitemap agenda;
   - tag `galeri` → galeri foto (media library);
   - tag `categories`, `category-{slug}` → daftar & arsip kategori berita;
   - tag `tags`, `tag-{slug}` → daftar & arsip tagar berita;
   - tag `authors`, `author-{slug}` → daftar & profil penulis;
   - tag `comments`, `comments-{postId}` → komentar berita (`cacheLife("minutes")`, revalidate 1 menit).
-- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, dan `kategori_dokumentasi` → tag `dokumentasi`), perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`), serta perubahan profil penulis (`profile_update`, `user_register` → tag `authors`, `author-{slug}`, `posts`).
+- WordPress mengirim webhook `POST /api/revalidate` dengan header `x-webhook-secret` saat `save_post`, `before_delete_post`, `edited_term`, `created_term`/`delete_term` (termasuk attachment → tag `galeri`, `post_tag` → tag `tags` + `tag-{slug}`, `kategori_dokumentasi` → tag `dokumentasi`, dan CPT `agenda` → tag `agenda` + `agenda-{slug}`), perubahan komentar (`wp_insert_comment`, `edit_comment`, `wp_set_comment_status`, `deleted_comment` → tag `comments-{postId}`), serta perubahan profil penulis (`profile_update`, `user_register` → tag `authors`, `author-{slug}`, `posts`).
 - Route handler memanggil `revalidateTag(tag, { expire: 0 })` sehingga request berikutnya langsung mengambil data segar.
 - Detail berita/halaman/dokumentasi memakai `generateStaticParams` + `ensureStatic = "navigation" (pola ISR Cache Components): slug yang ada diprerender saat build, slug baru di-generate saat pertama diminta lalu disimpan; slug tidak dikenal langsung 404.
 - Paginasi `/dokumentasi/page/[page]` & `/galeri/page/[page]` memakai path static (tanpa `searchParams`) agar tetap ISR

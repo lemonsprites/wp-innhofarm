@@ -16,11 +16,13 @@ const ENDPOINTS: Record<WpPreviewTarget["type"], string> = {
   post: "wp/v2/posts",
   page: "wp/v2/pages",
   dokumentasi: "wp/v2/dokumentasi",
+  agenda: "wp/v2/agenda",
 };
 
 function normalizeType(value: string | null | undefined): WpPreviewTarget["type"] {
   if (value === "page") return "page";
   if (value === "dokumentasi") return "dokumentasi";
+  if (value === "agenda") return "agenda";
   return "post";
 }
 

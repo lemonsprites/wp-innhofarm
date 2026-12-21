@@ -109,6 +109,21 @@ export type WpPageRaw = WpPostRaw;
 /** CPT "dokumentasi" memiliki bentuk REST yang sama dengan post. */
 export type WpDokumentasiRaw = WpPostRaw;
 
+export interface WpAgendaMetaRaw {
+  agenda_start?: string;
+  agenda_end?: string;
+  agenda_time?: string;
+  agenda_location?: string;
+  agenda_address?: string;
+  agenda_mode?: string;
+  agenda_link?: string;
+}
+
+/** CPT "agenda" dengan meta Detail Agenda dari WordPress. */
+export interface WpAgendaRaw extends WpPostRaw {
+  meta?: WpAgendaMetaRaw;
+}
+
 /** Field minimal untuk daftar slug (sitemap / generateStaticParams). */
 export interface WpEntryRaw {
   slug: string;
@@ -228,6 +243,24 @@ export interface WpDokumentasi extends WpContentBase {
   categories: WpTerm[];
 }
 
+export type AgendaMode = "offline" | "online" | "hybrid";
+export type AgendaStatus = "upcoming" | "ongoing" | "past";
+
+/** Agenda kegiatan yang dikelola lewat CPT WordPress `agenda`. */
+export interface WpAgenda extends WpContentBase {
+  /** Tanggal mulai (YYYY-MM-DD, zona Asia/Jakarta). */
+  startDate: string;
+  /** Tanggal selesai (YYYY-MM-DD), null bila hanya satu hari. */
+  endDate: string | null;
+  time: string | null;
+  location: string | null;
+  address: string | null;
+  mode: AgendaMode;
+  /** Tautan pendaftaran/informasi eksternal (http/https). */
+  registrationUrl: string | null;
+  status: AgendaStatus;
+}
+
 export interface WpPostListResult {
   posts: WpPost[];
   page: number;
@@ -268,6 +301,6 @@ export interface WpSitemapEntry {
 }
 
 export interface WpPreviewTarget {
-  type: "post" | "page" | "dokumentasi";
+  type: "post" | "page" | "dokumentasi" | "agenda";
   slug: string;
 }

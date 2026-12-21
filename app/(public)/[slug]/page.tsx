@@ -26,6 +26,7 @@ const RESERVED_SLUGS = new Set([
   "profil",
   "struktur-kepengurusan",
   "program",
+  "agenda",
   "kontribusi",
   "crowdfunding",
   "penulis",

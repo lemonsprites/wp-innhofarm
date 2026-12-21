@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/site";
 import {
+  getAgendaEntries,
   getAuthors,
   getCategories,
   getDokumentasiEntries,
@@ -17,6 +18,7 @@ const HIDDEN_PAGE_SLUGS = new Set([
   "about",
   "struktur-kepengurusan",
   "program",
+  "agenda",
   "kontribusi",
   "crowdfunding",
   "penulis",
@@ -40,14 +42,16 @@ function toDate(iso: string | undefined): Date | undefined {
  * /api/revalidate.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, pages, dokumentasi, categories, tags, authors] = await Promise.all([
-    getPostEntries(),
-    getPageEntries(),
-    getDokumentasiEntries(),
-    getCategories(),
-    getTags(),
-    getAuthors(),
-  ]);
+  const [posts, pages, dokumentasi, agenda, categories, tags, authors] =
+    await Promise.all([
+      getPostEntries(),
+      getPageEntries(),
+      getDokumentasiEntries(),
+      getAgendaEntries(),
+      getCategories(),
+      getTags(),
+      getAuthors(),
+    ]);
 
   const latestModified = toDate(posts[0]?.modified);
   const aboutModified = toDate(
@@ -81,6 +85,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteConfig.url}/program`,
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${siteConfig.url}/agenda`,
+      lastModified: toDate(agenda[0]?.modified),
+      changeFrequency: "weekly",
+      priority: 0.7,
     },
     {
       url: `${siteConfig.url}/kontribusi`,
@@ -185,6 +195,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteConfig.url}/dokumentasi/${encodeURIComponent(item.slug)}`,
       lastModified: toDate(item.modified),
       changeFrequency: "monthly",
+      priority: 0.6,
+    });
+  }
+
+  for (const item of agenda) {
+    entries.push({
+      url: `${siteConfig.url}/agenda/${encodeURIComponent(item.slug)}`,
+      lastModified: toDate(item.modified),
+      changeFrequency: "weekly",
       priority: 0.6,
     });
   }

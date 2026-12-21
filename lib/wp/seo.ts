@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { getAuthorBio } from "@/lib/authors";
 import { siteConfig } from "@/lib/site";
-import type { WpAuthor, WpDokumentasi, WpPage, WpPost } from "./types";
+import type {
+  WpAgenda,
+  WpAuthor,
+  WpDokumentasi,
+  WpPage,
+  WpPost,
+} from "./types";
 
 /** Resolve URL/path apa pun ke origin situs Next.js (bukan domain WordPress). */
 function toPublicUrl(pathOrUrl: string, fallbackPath: string): string {
@@ -124,6 +130,48 @@ export function buildAuthorMetadata(author: WpAuthor): Metadata {
     path: author.link,
     keywords: [author.name, "penulis", "redaksi", siteConfig.name],
   });
+}
+
+export function buildAgendaMetadata(item: WpAgenda): Metadata {
+  const title = item.seo?.title ?? item.title;
+  const titleField = item.seo?.title ? { absolute: item.seo.title } : item.title;
+  const description = truncate(
+    item.seo?.description ||
+      item.excerpt ||
+      `Agenda ${item.title} — ${siteConfig.name}.`,
+  );
+  const canonical = toPublicUrl(item.seo?.canonical ?? "", item.link);
+  const imageUrl = item.seo?.image ?? item.image?.url;
+  const imageAlt = item.image?.alt ?? item.title;
+
+  return {
+    title: titleField,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "article",
+      title,
+      description,
+      url: canonical,
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      publishedTime: item.seo?.publishedTime ?? item.date,
+      modifiedTime: item.seo?.modifiedTime ?? item.modified,
+      images: buildOpenGraphImages(
+        imageUrl,
+        imageAlt,
+        item.image?.width,
+        item.image?.height,
+      ),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: buildTwitterImages(imageUrl, imageAlt),
+    },
+    robots: item.seo?.noindex ? { index: false, follow: false } : undefined,
+  };
 }
 
 export function buildDokumentasiMetadata(item: WpDokumentasi): Metadata {

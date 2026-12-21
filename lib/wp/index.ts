@@ -16,6 +16,13 @@ export {
 } from "./queries/posts";
 export { getAboutPage, getPageBySlug, getPageEntries } from "./queries/pages";
 export {
+  getAllAgenda,
+  getAgendaBySlug,
+  getAgendaEntries,
+  getAgendaList,
+  type GetAgendaOptions,
+} from "./queries/agenda";
+export {
   DOKUMENTASI_PER_PAGE,
   getDokumentasiBySlug,
   getDokumentasiEntries,

@@ -77,6 +77,10 @@ function collectTags(payload: RevalidatePayload): string[] {
     tags.add("dokumentasi");
     if (slug) tags.add(`dokumentasi-${slug}`);
     if (oldSlug) tags.add(`dokumentasi-${oldSlug}`);
+  } else if (postType === "agenda") {
+    tags.add("agenda");
+    if (slug) tags.add(`agenda-${slug}`);
+    if (oldSlug) tags.add(`agenda-${oldSlug}`);
   } else {
     tags.add("posts");
     // Jumlah berita per kategori/tagar ikut berubah saat post disimpan/hapus.

@@ -2,6 +2,10 @@ import { getWpBaseUrl } from "./client";
 import { decodeHtmlEntities, rewriteInternalLinks, stripHtml } from "./html";
 import { sanitizeWpHtml } from "./sanitize";
 import type {
+  AgendaMode,
+  AgendaStatus,
+  WpAgenda,
+  WpAgendaRaw,
   WpAuthor,
   WpAuthorRaw,
   WpComment,
@@ -199,6 +203,97 @@ export function mapWpDokumentasi(raw: WpDokumentasiRaw): WpDokumentasi {
     ...base,
     link: `/dokumentasi/${raw.slug}`,
     categories: mapTerms(raw._embedded, "kategori_dokumentasi"),
+  };
+}
+
+function todayInJakarta(): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+    const get = (type: string) =>
+      parts.find((part) => part.type === type)?.value ?? "";
+    const value = `${get("year")}-${get("month")}-${get("day")}`;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  } catch {
+    // abaikan, pakai fallback UTC
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+function normalizeAgendaDate(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10);
+}
+
+function cleanAgendaText(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = stripHtml(decodeHtmlEntities(value)).trim();
+  return text || null;
+}
+
+function agendaUrl(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.toString();
+    }
+  } catch {
+    // URL tidak valid
+  }
+  return null;
+}
+
+function resolveAgendaStatus(
+  startDate: string,
+  endDate: string | null,
+  today: string,
+): AgendaStatus {
+  if (startDate > today) return "upcoming";
+  if (startDate === today) return "ongoing";
+  if (endDate && endDate >= today) return "ongoing";
+  return "past";
+}
+
+export function mapWpAgenda(
+  raw: WpAgendaRaw,
+  today: string = todayInJakarta(),
+): WpAgenda {
+  const base = mapContentBase(raw);
+  const meta = raw.meta ?? {};
+
+  const fallbackDate =
+    normalizeAgendaDate(wpDateToIso(raw.date_gmt, raw.date)) ?? today;
+  const startDate = normalizeAgendaDate(meta.agenda_start) ?? fallbackDate;
+  const endDate = normalizeAgendaDate(meta.agenda_end);
+
+  const rawMode =
+    typeof meta.agenda_mode === "string"
+      ? meta.agenda_mode.trim().toLowerCase()
+      : "";
+  const mode: AgendaMode =
+    rawMode === "online" || rawMode === "hybrid" ? rawMode : "offline";
+
+  return {
+    ...base,
+    link: `/agenda/${raw.slug}`,
+    startDate,
+    endDate,
+    time: cleanAgendaText(meta.agenda_time),
+    location: cleanAgendaText(meta.agenda_location),
+    address: cleanAgendaText(meta.agenda_address),
+    mode,
+    registrationUrl: agendaUrl(meta.agenda_link),
+    status: resolveAgendaStatus(startDate, endDate, today),
   };
 }
 
