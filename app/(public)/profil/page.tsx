@@ -9,14 +9,16 @@ import { serializeJsonLd, webPageJsonLd } from "@/lib/json-ld";
 import { organizationIdentity } from "@/lib/public-info";
 import { siteConfig } from "@/lib/site";
 import { getAboutPage } from "@/lib/wp";
+import { buildArchiveMetadata } from "@/lib/wp/seo";
 import { AboutHero } from "./_components/about-hero";
 import { AboutProfile } from "./_components/about-profile";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildArchiveMetadata({
   title: "Profil",
-  description: siteConfig.description,
-  alternates: { canonical: `${siteConfig.url}/profil` },
-};
+  description:
+    "Profil Yayasan Mitra Innhofarm Nusantara: visi, misi, nilai, identitas resmi, legalitas SK Kemenkumham, dan lokasi sekretariat di Ciamis, Jawa Barat.",
+  path: "/profil",
+});
 
 export default async function TentangKamiPage() {
   const page = await getAboutPage();

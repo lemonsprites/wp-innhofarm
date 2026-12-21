@@ -12,8 +12,17 @@ export const siteConfig = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || "Yayasan Mitra Innhofarm Nusantara",
   shortName: process.env.NEXT_PUBLIC_SITE_SHORT_NAME || "Innhofarm",
   tagline: "Lestari, Mandiri, Berkelanjutan",
+  seoTitle:
+    "Yayasan Mitra Innhofarm Nusantara — Pertanian & Ketahanan Pangan Ciamis",
   description:
-    "Yayasan Mitra Innhofarm Nusantara hadir mendorong inovasi pertanian, pemberdayaan masyarakat, dan kolaborasi berkelanjutan untuk ketahanan pangan Nusantara.",
+    "Yayasan Mitra Innhofarm Nusantara di Ciamis, Jawa Barat, mendorong inovasi pertanian, pemberdayaan masyarakat, dan ketahanan pangan melalui pendampingan, edukasi, dan kolaborasi lintas sektor.",
+  ogImage: {
+    path: "/og-innhofarm.jpg",
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: "Yayasan Mitra Innhofarm Nusantara — Pertanian lestari, masyarakat mandiri, pangan terjamin",
+  },
   url: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   locale: "id_ID",
   nav: [

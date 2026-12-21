@@ -15,7 +15,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const defaultTitle = `${siteConfig.name} — ${siteConfig.tagline}`;
+const defaultTitle = siteConfig.seoTitle;
+const defaultOgImageUrl = new URL(siteConfig.ogImage.path, siteConfig.url).toString();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -25,14 +26,20 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.shortName,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
   keywords: [
     "Yayasan Mitra Innhofarm Nusantara",
     "Innhofarm",
+    "yayasan pertanian Ciamis",
     "pertanian berkelanjutan",
     "pemberdayaan masyarakat",
     "ketahanan pangan",
+    "inovasi pertanian",
     "Ciamis",
     "Jawa Barat",
+    "Nusantara",
   ],
   openGraph: {
     type: "website",
@@ -43,20 +50,32 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     images: [
       {
-        url: "/og-default.jpg",
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} — ${siteConfig.tagline}`,
+        url: defaultOgImageUrl,
+        secureUrl: defaultOgImageUrl,
+        width: siteConfig.ogImage.width,
+        height: siteConfig.ogImage.height,
+        alt: siteConfig.ogImage.alt,
+        type: siteConfig.ogImage.type,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
+    title: defaultTitle,
     description: siteConfig.description,
-    images: ["/og-default.jpg"],
+    images: [
+      {
+        url: defaultOgImageUrl,
+        alt: siteConfig.ogImage.alt,
+      },
+    ],
   },
   robots: { index: true, follow: true },
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.shortName,
+    statusBarStyle: "default",
+  },
   ...(isAdsenseEnabled()
     ? { other: { "google-adsense-account": adsenseClient() } }
     : {}),

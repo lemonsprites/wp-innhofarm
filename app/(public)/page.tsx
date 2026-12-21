@@ -14,9 +14,53 @@ import { HomeLatestPosts } from "./_components/home-latest-posts";
 import { HomePrograms } from "./_components/home-programs";
 import { HomePublicInfo } from "./_components/home-public-info";
 
+const HOME_TITLE = siteConfig.seoTitle;
+const HOME_IMAGE_URL = new URL(siteConfig.ogImage.path, siteConfig.url).toString();
+
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name} — ${siteConfig.tagline}` },
+  title: { absolute: HOME_TITLE },
   description: siteConfig.description,
+  keywords: [
+    "Yayasan Mitra Innhofarm Nusantara",
+    "Innhofarm",
+    "yayasan pertanian Ciamis",
+    "pertanian berkelanjutan",
+    "pemberdayaan masyarakat",
+    "ketahanan pangan",
+    "inovasi pertanian",
+    "Ciamis",
+    "Jawa Barat",
+  ],
+  alternates: { canonical: siteConfig.url },
+  openGraph: {
+    type: "website",
+    locale: siteConfig.locale,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    title: HOME_TITLE,
+    description: siteConfig.description,
+    images: [
+      {
+        url: HOME_IMAGE_URL,
+        secureUrl: HOME_IMAGE_URL,
+        width: siteConfig.ogImage.width,
+        height: siteConfig.ogImage.height,
+        alt: siteConfig.ogImage.alt,
+        type: siteConfig.ogImage.type,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: siteConfig.description,
+    images: [
+      {
+        url: HOME_IMAGE_URL,
+        alt: siteConfig.ogImage.alt,
+      },
+    ],
+  },
 };
 
 export default function HomePage() {
@@ -27,6 +71,7 @@ export default function HomePage() {
     name: siteConfig.name,
     alternateName: siteConfig.shortName,
     description: siteConfig.description,
+    slogan: siteConfig.tagline,
     url: siteConfig.url,
     logo: {
       "@type": "ImageObject",
@@ -36,6 +81,17 @@ export default function HomePage() {
     },
     email: contactInfo.email,
     telephone: phone,
+    knowsAbout: [
+      "Inovasi pertanian",
+      "Pemberdayaan masyarakat",
+      "Ketahanan pangan",
+      "Kolaborasi lintas sektor",
+    ],
+    areaServed: [
+      { "@type": "AdministrativeArea", name: "Kabupaten Ciamis" },
+      { "@type": "AdministrativeArea", name: "Jawa Barat" },
+      { "@type": "Country", name: "Indonesia" },
+    ],
     address: {
       "@type": "PostalAddress",
       streetAddress:
